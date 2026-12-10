@@ -1,0 +1,5 @@
+/* e-Ukraine — шрифт Дії. Для макета й відео; для продукту ліцензію треба уточнити (research/10, п. 3.4). */
+@font-face { font-family: "e-Ukraine"; font-weight: 300; font-style: normal; font-display: swap; src: url(e-Ukraine-Light.woff2) format("woff2"); }
+@font-face { font-family: "e-Ukraine"; font-weight: 400; font-style: normal; font-display: swap; src: url(e-Ukraine-Regular.woff2) format("woff2"); }
+@font-face { font-family: "e-Ukraine"; font-weight: 500; font-style: normal; font-display: swap; src: url(e-Ukraine-Medium.woff2) format("woff2"); }
+@font-face { font-family: "e-Ukraine"; font-weight: 700; font-style: normal; font-display: swap; src: url(e-Ukraine-Bold.woff2) format("woff2"); }

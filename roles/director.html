@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Керівник · чия зараз дія</title>
+<link rel="stylesheet" href="../_shared/fonts/e-ukraine.css">
+<link rel="stylesheet" href="../_shared/app.css">
+<style>
+  /* Керівник: лише перегляд. Колонки «чия зараз дія» на всю висоту, історія одного рейсу. */
+  .desk__note { display: flex; align-items: center; gap: 8px; font-size: 16px; color: var(--muted); }
+  .desk__note [data-icon] { font-size: 20px; color: var(--text); }
+
+  .board { grid-column: 1 / -1; min-height: 0; align-items: start; }
+  .lane { align-content: start; gap: 10px; padding: 16px 14px; background: rgba(255, 255, 255, .5); }
+  .lane__head { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 4px 4px; }
+  .lane__icon {
+    flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--action); color: var(--on-action);
+  }
+  .lane__icon [data-icon] { font-size: 22px; }
+  .lane__name { flex: 1; font-weight: 700; font-size: 20px; line-height: 1.2; }
+  .lane__count { font-weight: 700; font-size: 20px; }
+
+  .trip { display: grid; gap: 6px; width: 100%; padding: 12px 16px 14px 18px; background: var(--surface); border-radius: 20px; text-align: left; }
+  .trip__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 10px; }
+  .trip__num { font-weight: 700; font-size: 20px; white-space: nowrap; }
+  .trip__what { font-size: 17px; line-height: 1.35; }
+  .trip__more { font-size: 15px; color: var(--muted); }
+  .trip .chip { min-height: 34px; padding: 0 12px 0 10px; font-size: 15px; }
+  .trip .chip [data-icon] { font-size: 17px; }
+  button.trip { box-shadow: inset 0 0 0 3px var(--text); }
+  .trip__open { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; padding-top: 6px; border-top: 2px solid var(--bg); font-weight: 700; font-size: 16px; }
+  .trip__open [data-icon] { font-size: 22px; }
+
+  /* Історія рейсу */
+  .sum__back { align-self: flex-start; }
+  .sum { display: flex; flex-direction: column; gap: 18px; padding: 24px 16px 24px 32px; }
+  .sum .card { display: grid; gap: 16px; padding: 22px 22px 24px; }
+  .sum .chip { justify-self: start; }
+  .sum__num { font-weight: 700; font-size: 28px; line-height: 1.2; }
+  .sum .stage__cap { font-size: 17px; }
+  .sum .stage__place { margin-top: 0; font-size: 20px; }
+  .sum .stage__place [data-icon] { font-size: 24px; }
+
+  .story { display: grid; gap: 0; }
+  .story li { display: grid; grid-template-columns: 88px 36px minmax(0, 1fr); column-gap: 16px; }
+  .story__time { padding-top: 6px; font-weight: 700; font-size: 18px; text-align: right; }
+  .story__rail { position: relative; display: flex; justify-content: center; }
+  .story__rail::before { content: ""; position: absolute; top: 0; bottom: 0; width: 3px; background: var(--line); }
+  .story li:first-child .story__rail::before { top: 18px; }
+  .story li:last-child .story__rail::before { bottom: auto; height: 18px; }
+  .story__dot {
+    position: relative; margin-top: 2px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--text); color: var(--surface);
+  }
+  .story__dot [data-icon] { font-size: 19px; }
+  .story__dot--stop { background: var(--stop); color: #fff; }
+  .story__dot--go { background: var(--go); color: var(--go-ink); }
+  .story__dot--wait { background: var(--warn); color: #000; box-shadow: inset 0 0 0 2px #000; }
+  .story__body { display: grid; gap: 6px; padding: 4px 0 36px; }
+  .story__who { font-size: 15px; color: var(--muted); }
+  .story__what { font-weight: 500; font-size: 19px; line-height: 1.35; }
+  .story li:last-child .story__body { padding: 0; }
+  .story li:last-child .story__dot { margin-top: 8px; }
+  .story li:last-child .story__time { padding-top: 13px; }
+  .story__now { justify-self: start; display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 20px 0 16px; border-radius: var(--pill); background: var(--warn); box-shadow: inset 0 0 0 3px #000; font-weight: 700; font-size: 19px; }
+  .story__now [data-icon] { font-size: 22px; }
+  .vers { display: flex; gap: 12px; margin-top: 6px; }
+  .vers .paper { width: 96px; padding: 10px; gap: 6px; box-shadow: inset 0 0 0 1px #B9C1C8; }
+  .vers .paper i { height: 4px; }
+  .vers .paper i.h { height: 6px; margin-bottom: 2px; }
+</style>
+</head>
+<body>
+
+<!-- ============ 1. Усі рейси: чия зараз дія ============ -->
+<section class="screen desk desk--wide" data-route="#/all" data-title="Керівник · чия зараз дія" data-level="1">
+  <header class="desk__top">
+    <p class="desk__who"><b>Керівник</b> Усі рейси</p>
+    <p class="desk__note"><span data-icon="l:list-checks"></span>Лише перегляд: рішення ухвалюють логіст, механік і&nbsp;бухгалтер</p>
+    <p class="desk__time num">Пн, 07.12 · 14:30</p>
+  </header>
+  <div class="desk-cols board">
+    <section class="desk-col lane">
+      <h2 class="lane__head"><span class="lane__icon"><span data-icon="l:truck"></span></span><span class="lane__name">Чекає водій</span><span class="lane__count num">1</span></h2>
+      <div class="trip">
+        <div class="trip__top"><span class="trip__num num">2612-00038</span><span class="chip"><span data-icon="l:truck"></span>У&nbsp;дорозі</span></div>
+        <p class="trip__what">Кордон · у&nbsp;дорозі</p>
+      </div>
+    </section>
+    <section class="desk-col lane">
+      <h2 class="lane__head"><span class="lane__icon"><span data-icon="l:file-text"></span></span><span class="lane__name">Чекає логіст</span><span class="lane__count num">4</span></h2>
+      <div class="trip">
+        <div class="trip__top"><span class="trip__num num">2612-00041</span><span class="chip chip--wait"><span data-icon="l:hourglass"></span>На перевірці</span></div>
+        <p class="trip__what">Завантаження · чекає&nbsp;36&nbsp;хв</p>
+      </div>
+      <button class="trip" data-go="#/history">
+        <span class="trip__top"><span class="trip__num num">2612-00033</span><span class="chip chip--wait"><span data-icon="l:hourglass"></span>На перевірці</span></span>
+        <span class="trip__what">Імпортне оформлення · перефотографувати T1</span>
+        <span class="trip__more">T1 перезнято, версія 2</span>
+        <span class="trip__open">Історія рейсу<span data-icon="l:chevron-right"></span></span>
+      </button>
+      <div class="trip">
+        <div class="trip__top"><span class="trip__num num">2612-00036</span><span class="chip chip--stop"><span data-icon="l:triangle-alert"></span>Проблема з&nbsp;вантажем</span></div>
+        <p class="trip__what">Вивантаження · проблема з&nbsp;вантажем</p>
+      </div>
+      <div class="trip">
+        <div class="trip__top"><span class="trip__num num">2612-00040</span><span class="chip chip--wait"><span data-icon="l:hourglass"></span>Очікує закриття</span></div>
+        <p class="trip__what">Вивантаження · закриття</p>
+      </div>
+    </section>
+    <section class="desk-col lane">
+      <h2 class="lane__head"><span class="lane__icon"><span data-icon="l:wrench"></span></span><span class="lane__name">Чекає механік</span><span class="lane__count num">1</span></h2>
+      <div class="trip">
+        <div class="trip__top"><span class="trip__num num">2612-00029</span><span class="chip chip--wait"><span data-icon="l:wrench"></span>Звернення</span></div>
+        <p class="trip__what">Шина причепа</p>
+      </div>
+    </section>
+    <section class="desk-col lane">
+      <h2 class="lane__head"><span class="lane__icon"><span data-icon="l:fuel"></span></span><span class="lane__name">Чекає бухгалтер</span><span class="lane__count num">1</span></h2>
+      <div class="trip">
+        <div class="trip__top"><span class="trip__num num">2612-00021</span><span class="chip chip--wait"><span data-icon="l:hourglass"></span>Очікує рішення бухгалтера</span></div>
+        <p class="trip__what">Рейс закрито · витрата на перевірці</p>
+      </div>
+    </section>
+  </div>
+</section>
+
+<!-- ============ 1а. Усі рейси після «Згоден» о 14:32 ============ -->
+<section class="screen desk desk--wide" data-route="#/all/approved" data-title="Керівник · усі рейси після погодження" data-level="1">
+  <header class="desk__top">
+    <p class="desk__who"><b>Керівник</b> Усі рейси</p>
+    <p class="desk__note"><span data-icon="l:list-checks"></span>Лише перегляд: рішення ухвалюють логіст, механік і&nbsp;бухгалтер</p>
+    <p class="desk__time num">Пн, 07.12 · 14:35</p>
+  </header>
+  <div class="desk-cols board">
+    <section class="desk-col lane">
+      <h2 class="lane__head"><span class="lane__icon"><span data-icon="l:truck"></span></span><span class="lane__name">Чекає водій</span><span class="lane__count num">2</span></h2>
+      <button class="trip" data-go="#/history/00041">
+        <span class="trip__top"><span class="trip__num num">2612-00041</span><span class="chip"><span data-icon="l:truck"></span>У&nbsp;дорозі</span></span>
+        <span class="trip__what">Експортне оформлення · у&nbsp;дорозі</span>
+        <span class="trip__open">Історія рейсу<span data-icon="l:chevron-right"></span></span>
+      </button>
+      <div class="trip">
+        <div class="trip__top"><span class="trip__num num">2612-00038</span><span class="chip"><span data-icon="l:truck"></span>У&nbsp;дорозі</span></div>
+        <p class="trip__what">Кордон · у&nbsp;дорозі</p>
+      </div>
+    </section>
+    <section class="desk-col lane">
+      <h2 class="lane__head"><span class="lane__icon"><span data-icon="l:file-text"></span></span><span class="lane__name">Чекає логіст</span><span class="lane__count num">3</span></h2>
+      <button class="trip" data-go="#/history">
+        <span class="trip__top"><span class="trip__num num">2612-00033</span><span class="chip chip--wait"><span data-icon="l:hourglass"></span>На перевірці</span></span>
+        <span class="trip__what">Імпортне оформлення · перефотографувати T1</span>
+        <span class="trip__more">T1 перезнято, версія 2</span>
+        <span class="trip__open">Історія рейсу<span data-icon="l:chevron-right"></span></span>
+      </button>
+      <div class="trip">
+        <div class="trip__top"><span class="trip__num num">2612-00036</span><span class="chip chip--stop"><span data-icon="l:triangle-alert"></span>Проблема з&nbsp;вантажем</span></div>
+        <p class="trip__what">Вивантаження · проблема з&nbsp;вантажем</p>
+      </div>
+      <div class="trip">
+        <div class="trip__top"><span class="trip__num num">2612-00040</span><span class="chip chip--wait"><span data-icon="l:hourglass"></span>Очікує закриття</span></div>
+        <p class="trip__what">Вивантаження · закриття</p>
+      </div>
+    </section>
+    <section class="desk-col lane">
+      <h2 class="lane__head"><span class="lane__icon"><span data-icon="l:wrench"></span></span><span class="lane__name">Чекає механік</span><span class="lane__count num">1</span></h2>
+      <div class="trip">
+        <div class="trip__top"><span class="trip__num num">2612-00029</span><span class="chip chip--wait"><span data-icon="l:wrench"></span>Звернення</span></div>
+        <p class="trip__what">Шина причепа</p>
+      </div>
+    </section>
+    <section class="desk-col lane">
+      <h2 class="lane__head"><span class="lane__icon"><span data-icon="l:fuel"></span></span><span class="lane__name">Чекає бухгалтер</span><span class="lane__count num">1</span></h2>
+      <div class="trip">
+        <div class="trip__top"><span class="trip__num num">2612-00021</span><span class="chip chip--wait"><span data-icon="l:hourglass"></span>Очікує рішення бухгалтера</span></div>
+        <p class="trip__what">Рейс закрито · витрата на перевірці</p>
+      </div>
+    </section>
+  </div>
+</section>
+
+<!-- ============ 2. Історія рейсу 2612-00033 ============ -->
+<section class="screen desk" data-route="#/history" data-title="Керівник · історія рейсу" data-level="2">
+  <header class="desk__top">
+    <p class="desk__who"><b>Керівник</b> Історія рейсу</p>
+    <p class="desk__note"><span data-icon="l:list-checks"></span>Лише перегляд: рішення ухвалюють логіст, механік і&nbsp;бухгалтер</p>
+    <p class="desk__time num">Пн, 07.12 · 14:30</p>
+  </header>
+  <aside class="sum">
+    <button class="btn btn--secondary sum__back" data-go="#/all"><span data-icon="l:arrow-left"></span>Усі рейси</button>
+    <div class="card">
+      <p class="sum__num num">Рейс 2612-00033</p>
+      <div>
+        <p class="stage__cap">Етап 7 з&nbsp;8</p>
+        <div class="stage__bar" aria-hidden="true"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="now"></i><i></i></div>
+      </div>
+      <p class="stage__place"><span data-icon="l:stamp"></span>Імпортне оформлення</p>
+      <span class="chip chip--wait"><span data-icon="l:hourglass"></span>Чекає логіст</span>
+    </div>
+  </aside>
+  <article class="desk-record">
+    <header class="desk-record__head">
+      <div>
+        <p class="meta">Час за Києвом</p>
+        <h1 class="desk-record__title">Історія рейсу</h1>
+      </div>
+    </header>
+    <ol class="story">
+      <li>
+        <span class="story__time num">09:12</span>
+        <span class="story__rail"><span class="story__dot"><span data-icon="l:send"></span></span></span>
+        <div class="story__body">
+          <p class="story__who">Водій</p>
+          <p class="story__what">Подав пакет документів</p>
+        </div>
+      </li>
+      <li>
+        <span class="story__time num">09:40</span>
+        <span class="story__rail"><span class="story__dot story__dot--stop"><span data-icon="l:rotate-ccw"></span></span></span>
+        <div class="story__body">
+          <p class="story__who">Логіст</p>
+          <p class="story__what">Перефотографувати T1</p>
+        </div>
+      </li>
+      <li>
+        <span class="story__time num">10:05</span>
+        <span class="story__rail"><span class="story__dot"><span data-icon="l:send"></span></span></span>
+        <div class="story__body">
+          <p class="story__who">Водій</p>
+          <p class="story__what">Подав T1, версія 2</p>
+          <div class="vers">
+            <span class="paper"><i class="h"></i><i></i><i class="s"></i><i class="box"></i><i></i></span>
+          </div>
+        </div>
+      </li>
+      <li>
+        <span class="story__time">Зараз</span>
+        <span class="story__rail"><span class="story__dot story__dot--wait"><span data-icon="l:hourglass"></span></span></span>
+        <div class="story__body">
+          <p class="story__now"><span data-icon="l:hourglass"></span>Чекає рішення логіста</p>
+        </div>
+      </li>
+    </ol>
+  </article>
+</section>
+
+<!-- ============ 2а. Історія рейсу 2612-00041 ============ -->
+<section class="screen desk" data-route="#/history/00041" data-title="Керівник · історія рейсу 2612-00041" data-level="2">
+  <header class="desk__top">
+    <p class="desk__who"><b>Керівник</b> Історія рейсу</p>
+    <p class="desk__note"><span data-icon="l:list-checks"></span>Лише перегляд: рішення ухвалюють логіст, механік і&nbsp;бухгалтер</p>
+    <p class="desk__time num">Пн, 07.12 · 14:35</p>
+  </header>
+  <aside class="sum">
+    <button class="btn btn--secondary sum__back" data-go="#/all/approved"><span data-icon="l:arrow-left"></span>Усі рейси</button>
+    <div class="card">
+      <p class="sum__num num">Рейс 2612-00041</p>
+      <div>
+        <p class="stage__cap">Етап 4 з&nbsp;8</p>
+        <div class="stage__bar" aria-hidden="true"><i class="done"></i><i class="done"></i><i class="done"></i><i class="now"></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <p class="stage__place"><span data-icon="l:stamp"></span>Експортне оформлення</p>
+      <span class="chip chip--wait"><span data-icon="l:hourglass"></span>Чекає водій</span>
+    </div>
+  </aside>
+  <article class="desk-record">
+    <header class="desk-record__head">
+      <div>
+        <p class="meta">Час за Києвом</p>
+        <h1 class="desk-record__title">Історія рейсу</h1>
+      </div>
+    </header>
+    <ol class="story">
+      <li>
+        <span class="story__time num">13:54</span>
+        <span class="story__rail"><span class="story__dot"><span data-icon="l:send"></span></span></span>
+        <div class="story__body">
+          <p class="story__who">Водій</p>
+          <p class="story__what">Подав пакет документів</p>
+        </div>
+      </li>
+      <li>
+        <span class="story__time num">14:21</span>
+        <span class="story__rail"><span class="story__dot story__dot--stop"><span data-icon="l:rotate-ccw"></span></span></span>
+        <div class="story__body">
+          <p class="story__who">Логіст</p>
+          <p class="story__what">Перефотографувати CMR: не видно печатку</p>
+        </div>
+      </li>
+      <li>
+        <span class="story__time num">14:28</span>
+        <span class="story__rail"><span class="story__dot"><span data-icon="l:send"></span></span></span>
+        <div class="story__body">
+          <p class="story__who">Водій</p>
+          <p class="story__what">Подав CMR, версія 2</p>
+          <div class="vers">
+            <span class="paper"><i class="h"></i><i></i><i class="s"></i><i class="box"></i><i></i></span>
+          </div>
+        </div>
+      </li>
+      <li>
+        <span class="story__time num">14:32</span>
+        <span class="story__rail"><span class="story__dot story__dot--go"><span data-icon="l:check"></span></span></span>
+        <div class="story__body">
+          <p class="story__who">Логіст</p>
+          <p class="story__what">Згоден</p>
+        </div>
+      </li>
+      <li>
+        <span class="story__time">Зараз</span>
+        <span class="story__rail"><span class="story__dot story__dot--wait"><span data-icon="l:hourglass"></span></span></span>
+        <div class="story__body">
+          <p class="story__now"><span data-icon="l:hourglass"></span>Чекає водій · Експортне оформлення</p>
+        </div>
+      </li>
+    </ol>
+  </article>
+</section>
+
+<script src="../_shared/icons.js"></script>
+<script src="../_shared/mock.js"></script>
+<script src="../_shared/live-rules.js"></script>
+<script src="../_shared/live.js"></script>
+</body>
+</html>

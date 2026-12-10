@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Логіст · телефон</title>
+<link rel="stylesheet" href="../_shared/fonts/e-ukraine.css">
+<link rel="stylesheet" href="../_shared/app.css">
+<style>
+  /* Лише те, чого немає в app.css: черга, рядки документів, поле коментаря. */
+  .queue { display: grid; gap: 12px; margin-top: 20px; }
+  .queue .btn--home-main { min-height: 196px; }
+  .queue .btn--home-main .chip { align-self: center; }
+  .queue + .meta { margin-top: 16px; }
+  .doclist { display: grid; gap: 10px; }
+  .doclist li { display: flex; align-items: center; gap: 16px; }
+  .doclist .thumb { flex: none; }
+  .doclist b { display: block; font-weight: 700; font-size: 18px; line-height: 1.25; }
+  .doclist .meta { display: block; }
+  .field {
+    min-height: 96px; padding: 14px 18px; border-radius: 20px;
+    background: var(--surface); box-shadow: inset 0 0 0 2px var(--text);
+    font-weight: 500; font-size: 20px; line-height: 1.35;
+  }
+  .doclist .thumb { width: 42px; height: 56px; }
+  .doclist .thumb--done::before { inset: 8px 8px auto; height: 22px; }
+  .doclist .thumb--done [data-icon] { width: 22px; height: 22px; font-size: 14px; right: 3px; bottom: 3px; }
+  /* Причини: довга — на всю ширину, короткі — по дві в ряд */
+  .reasons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .reasons .tile { min-height: 64px; padding: 10px 14px 10px 18px; }
+  .reasons .tile--wide { grid-column: 1 / -1; min-height: 72px; padding-left: 24px; }
+  .reasons .tile__title { font-size: 18px; }
+  .decisions { display: grid; gap: 14px; }
+  .decision { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+</style>
+</head>
+<body>
+
+<!-- ============ ЧЕРГА (рівень 1) ============ -->
+<section class="screen screen--home" data-route="#/queue" data-title="Логіст · чекають на тебе" data-level="1">
+  <header class="who">
+    <h1 class="who__name">Оксана&nbsp;М.</h1>
+    <p class="who__car">Логіст</p>
+  </header>
+  <h2 class="screen__title" style="margin-top:24px">Чекають на тебе</h2>
+  <div class="queue">
+    <button class="btn btn--home btn--home-main" data-go="#/package">
+      <span class="btn__row"><span class="btn__title">Гнатюк&nbsp;М.</span><span class="btn__meta num">2612-00041</span></span>
+      <span class="btn__next">Завантаження · пакет документів</span>
+      <span class="btn__row">
+        <span class="chip chip--wait num"><span data-icon="l:hourglass"></span>Чекає 36&nbsp;хв</span>
+        <span class="btn__dot"><span data-icon="l:arrow-left" class="fwd"></span></span>
+      </span>
+    </button>
+  </div>
+  <p class="meta">Більше нічого не чекає</p>
+</section>
+
+<!-- ============ ЧЕРГА 10.12: витрати (рівень 1) ============ -->
+<section class="screen screen--home" data-route="#/queue/fuel" data-title="Логіст · витрати на погодження" data-level="1">
+  <header class="who">
+    <h1 class="who__name">Оксана&nbsp;М.</h1>
+    <p class="who__car">Логіст</p>
+  </header>
+  <h2 class="screen__title" style="margin-top:24px">Чекають на тебе</h2>
+  <div class="queue">
+    <button class="btn btn--home btn--home-main" data-go="#/expense">
+      <span class="btn__row"><span class="btn__title">Заправка</span><span class="btn__meta num">2612-00041</span></span>
+      <span class="btn__next num">Гнатюк&nbsp;М. · 768,00&nbsp;EUR</span>
+      <span class="btn__row">
+        <span class="chip chip--wait"><span data-icon="l:hourglass"></span>Твоя черга</span>
+        <span class="btn__dot"><span data-icon="l:arrow-left" class="fwd"></span></span>
+      </span>
+    </button>
+    <button class="btn btn--home" data-go="#/queue/fuel">
+      <span>
+        <span class="btn__title">Платна дорога</span>
+        <span class="btn__status num"><span data-icon="l:route"></span>2612-00038 · 54,20&nbsp;EUR</span>
+      </span>
+      <span class="btn__chev"><span data-icon="l:chevron-right"></span></span>
+    </button>
+  </div>
+  <p class="meta">Більше нічого не чекає</p>
+</section>
+
+<!-- ============ ПАКЕТ ЗАВАНТАЖЕННЯ ============ -->
+<section class="screen" data-route="#/package" data-title="Логіст · пакет завантаження" data-level="2">
+  <div class="topbar">
+    <button class="back" data-go="#/queue"><span data-icon="l:arrow-left"></span>Черга</button>
+    <span class="topbar__meta num">Рейс<br>2612-00041</span>
+  </div>
+  <div class="screen__body">
+    <div>
+      <p class="meta">Гнатюк&nbsp;М. · Завантаження</p>
+      <h1 class="screen__title">Пакет документів</h1>
+    </div>
+    <div class="card">
+      <div class="state"><span>Пакет</span><span class="chip chip--wait num"><span data-icon="l:hourglass"></span>Чекає 36&nbsp;хв</span></div>
+      <hr class="rule">
+      <ul class="doclist">
+      <li><span class="thumb thumb--done"><span data-icon="l:check"></span></span><span><b>CMR</b><span class="meta">3 сторінки</span></span></li>
+      <li><span class="thumb thumb--done"><span data-icon="l:check"></span></span><span><b>Інвойс</b><span class="meta">1 сторінка</span></span></li>
+      <li><span class="thumb thumb--done"><span data-icon="l:check"></span></span><span><b>Пакувальний лист</b><span class="meta">2 сторінки</span></span></li>
+      <li><span class="thumb thumb--done"><span data-icon="l:check"></span></span><span><b>Фото вантажу й&nbsp;пломби</b><span class="meta">4 фото</span></span></li>
+      <li><span class="thumb thumb--done"><span data-icon="l:check"></span></span><span><b>Фото навантаження на&nbsp;вісі</b><span class="meta">2 фото</span></span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="screen__foot">
+    <button class="btn btn--secondary" data-go="#/retake"><span data-icon="l:rotate-ccw"></span>Перефотографувати</button>
+    <button class="btn btn--primary" data-primary data-go="#/approved"><span data-icon="l:check"></span>Згоден</button>
+  </div>
+</section>
+
+<!-- ============ ПЕРЕФОТОГРАФУВАТИ: причина і коментар ============ -->
+<section class="screen" data-route="#/retake" data-title="Логіст · перефотографувати" data-level="2">
+  <div class="topbar">
+    <button class="back back--close" data-go="#/package" aria-label="Закрити"><span data-icon="l:x"></span></button>
+    <h1 class="topbar__title">Перефотографувати: CMR</h1>
+  </div>
+  <div class="screen__body">
+    <p class="lead">Що не так?</p>
+    <div class="reasons">
+      <button class="tile tile--on tile--wide" data-go="#/retake"><span class="tile__title">Немає штампа, печатки чи підпису</span><span class="tile__mark"><span data-icon="l:circle-check"></span></span></button>
+      <button class="tile" data-go="#/retake"><span class="tile__title">Обрізані краї</span></button>
+      <button class="tile" data-go="#/retake"><span class="tile__title">Нечітко</span></button>
+      <button class="tile" data-go="#/retake"><span class="tile__title">Не той документ</span></button>
+      <button class="tile" data-go="#/retake"><span class="tile__title">Не всі сторінки</span></button>
+      <button class="tile" data-go="#/retake"><span class="tile__title">Темне фото</span></button>
+      <button class="tile" data-go="#/retake"><span class="tile__title">Інше</span></button>
+    </div>
+    <p class="lead">Коментар водію</p>
+    <p class="field">Не видно печатку на <span class="nowrap">2-й</span> сторінці</p>
+  </div>
+  <div class="screen__foot">
+    <button class="btn btn--primary" data-primary data-go="#/queue"><span data-icon="l:send"></span>Надіслати водію</button>
+  </div>
+</section>
+
+<!-- ============ ВИЇЗД ДОЗВОЛЕНО ============ -->
+<section class="screen" data-route="#/approved" data-title="Логіст · виїзд дозволено" data-level="2">
+  <div class="topbar">
+    <button class="back" data-go="#/queue"><span data-icon="l:arrow-left"></span>Черга</button>
+    <span class="topbar__meta num">Рейс<br>2612-00041</span>
+  </div>
+  <div class="plate plate--go">
+    <div class="plate__head">
+      <span data-icon="l:circle-check"></span>
+      <p class="plate__word plate__word--long">ВИЇЗД ДОЗВОЛЕНО</p>
+      <p class="plate__sub">Документи прийняті</p>
+    </div>
+    <div class="plate__facts">
+      <p class="line"><span data-icon="l:check"></span><span class="num">Згоден · 14:32</span></p>
+      <p class="line"><span data-icon="l:truck"></span><span>Гнатюк&nbsp;М. уже бачить</span></p>
+      <p class="line"><span data-icon="l:hourglass"></span><span class="num">Чекав 38&nbsp;хв</span></p>
+    </div>
+    <button class="btn btn--primary" data-primary data-go="#/queue">До черги</button>
+  </div>
+</section>
+
+<!-- ============ ВИТРАТА: ЗАПРАВКА ============ -->
+<section class="screen" data-route="#/expense" data-title="Логіст · заправка" data-level="2">
+  <div class="topbar">
+    <button class="back" data-go="#/queue/fuel"><span data-icon="l:arrow-left"></span>Черга</button>
+    <span class="topbar__meta num">Рейс<br>2612-00041</span>
+  </div>
+  <div class="screen__body">
+    <div>
+      <p class="meta num">Гнатюк&nbsp;М. · 10.12, 11:42 за&nbsp;Києвом</p>
+      <h1 class="screen__title">Заправка</h1>
+    </div>
+    <div class="card">
+      <div class="record">
+        <div class="photo photo--receipt" aria-hidden="true"><span class="paper paper--receipt"><i class="h"></i><i></i><i class="s"></i><i></i><i class="s"></i><i></i></span></div>
+        <dl class="kv">
+          <div><dt>Пальне</dt><dd class="num">480,00&nbsp;л</dd></div>
+          <div><dt>Сума</dt><dd class="num">768,00&nbsp;EUR</dd></div>
+          <div><dt>Оплата</dt><dd>Картка</dd></div>
+        </dl>
+      </div>
+      <hr class="rule">
+      <div class="decisions">
+        <div class="decision"><p class="meta">Логіст — ти</p><span class="chip chip--wait"><span data-icon="l:hourglass"></span>Очікує рішення логіста</span></div>
+        <div class="decision"><p class="meta">Бухгалтер Ірина&nbsp;К.</p><span class="chip"><span data-icon="l:clock"></span>Після тебе</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="screen__foot">
+    <button class="btn btn--primary" data-primary data-go="#/expense/done"><span data-icon="l:check"></span>Погодити</button>
+  </div>
+</section>
+
+<!-- ============ ВИТРАТА ПОГОДЖЕНА ============ -->
+<section class="screen" data-route="#/expense/done" data-title="Логіст · заправку погоджено" data-level="2">
+  <div class="topbar">
+    <button class="back" data-go="#/queue/fuel"><span data-icon="l:arrow-left"></span>Черга</button>
+    <span class="topbar__meta num">Рейс<br>2612-00041</span>
+  </div>
+  <div class="plate plate--go">
+    <div class="plate__head">
+      <span data-icon="l:circle-check"></span>
+      <p class="plate__word plate__word--long">Погоджено</p>
+      <p class="plate__sub num">Заправка · 768,00&nbsp;EUR</p>
+    </div>
+    <div class="plate__facts">
+      <p class="line"><span data-icon="l:check"></span><span class="num">12:05 за&nbsp;Києвом</span></p>
+      <p class="line"><span data-icon="l:send"></span><span>Далі: бухгалтер Ірина&nbsp;К.</span></p>
+    </div>
+    <button class="btn btn--primary" data-primary data-go="#/queue/fuel">До черги</button>
+  </div>
+</section>
+
+<!-- ============ ПАКЕТ ВИВАНТАЖЕННЯ (11.12) ============ -->
+<section class="screen" data-route="#/unload" data-title="Логіст · пакет вивантаження" data-level="2">
+  <div class="topbar">
+    <button class="back" data-go="#/queue"><span data-icon="l:arrow-left"></span>Черга</button>
+    <span class="topbar__meta num">Рейс<br>2612-00041</span>
+  </div>
+  <div class="screen__body">
+    <div>
+      <p class="meta">Гнатюк&nbsp;М. · Вивантаження</p>
+      <h1 class="screen__title">Пакет документів</h1>
+    </div>
+    <div class="card">
+      <div class="state"><span>Пакет</span><span class="chip chip--wait num"><span data-icon="l:hourglass"></span>Чекає 7&nbsp;хв</span></div>
+      <hr class="rule">
+      <ul class="doclist">
+      <li><span class="thumb thumb--done"><span data-icon="l:check"></span></span><span><b>CMR з&nbsp;печаткою одержувача</b><span class="meta">3 сторінки</span></span></li>
+      <li><span class="thumb thumb--done"><span data-icon="l:check"></span></span><span><b>Фото вивантаженого вантажу</b><span class="meta">2 фото</span></span></li>
+      </ul>
+      <hr class="rule">
+      <p class="meta num">Катовіце · одометр 412&nbsp;663&nbsp;км</p>
+      <p class="meta num">Надіслано · 13:41 за&nbsp;Києвом</p>
+    </div>
+  </div>
+  <div class="screen__foot">
+    <button class="btn btn--secondary" data-go="#/unload"><span data-icon="l:rotate-ccw"></span>Перефотографувати</button>
+    <button class="btn btn--primary" data-primary data-go="#/unload/approved"><span data-icon="l:check"></span>Згоден</button>
+  </div>
+</section>
+
+<!-- ============ ВИВАНТАЖЕННЯ: ВИЇЗД ДОЗВОЛЕНО ============ -->
+<section class="screen" data-route="#/unload/approved" data-title="Логіст · вивантаження, виїзд дозволено" data-level="2">
+  <div class="topbar">
+    <button class="back" data-go="#/queue"><span data-icon="l:arrow-left"></span>Черга</button>
+    <span class="topbar__meta num">Рейс<br>2612-00041</span>
+  </div>
+  <div class="plate plate--go">
+    <div class="plate__head">
+      <span data-icon="l:circle-check"></span>
+      <p class="plate__word plate__word--long">ВИЇЗД ДОЗВОЛЕНО</p>
+      <p class="plate__sub">Документи прийняті</p>
+    </div>
+    <div class="plate__facts">
+      <p class="line"><span data-icon="l:check"></span><span class="num">Згоден · 13:49 за&nbsp;Києвом</span></p>
+      <p class="line"><span data-icon="l:truck"></span><span>Гнатюк&nbsp;М. уже бачить</span></p>
+      <p class="line"><span data-icon="l:hourglass"></span><span class="num">Чекав 8&nbsp;хв</span></p>
+    </div>
+    <button class="btn btn--primary" data-primary data-go="#/queue">До черги</button>
+  </div>
+</section>
+
+<script src="../_shared/icons.js"></script>
+<script src="../_shared/mock.js"></script>
+<script src="../_shared/live-rules.js"></script>
+<script src="../_shared/live.js"></script>
+</body>
+</html>

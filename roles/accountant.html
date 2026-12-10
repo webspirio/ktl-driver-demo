@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Бухгалтер · витрати на перевірці</title>
+<link rel="stylesheet" href="../_shared/fonts/e-ukraine.css">
+<link rel="stylesheet" href="../_shared/app.css">
+<style>
+  /* Бухгалтер: чек поруч із сумою, два рішення по черзі (логіст → бухгалтер). */
+  .exp { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 32px; align-items: start; }
+  .exp__photo { width: 330px; aspect-ratio: 3 / 4; border-radius: 20px; }
+  .exp__photo .paper--receipt { width: 52%; filter: blur(1.3px); transform: rotate(-3deg); }
+  .exp__side { display: grid; gap: 22px; }
+  .exp__sum { font-weight: 700; font-size: 48px; line-height: 1.05; letter-spacing: -.01em; }
+  .exp__facts { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; column-gap: 40px; }
+  .exp__facts dd { font-size: 18px; }
+
+  /* Два рішення по черзі */
+  .steps { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .step {
+    display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; column-gap: 14px;
+    min-height: 64px; padding: 10px 16px 10px 12px; border-radius: 18px; background: var(--bg);
+  }
+  .step__n {
+    width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--surface); box-shadow: inset 0 0 0 2px var(--text); font-weight: 700; font-size: 17px;
+  }
+  .step__n [data-icon] { font-size: 22px; }
+  .step--done .step__n { background: var(--go); color: var(--go-ink); box-shadow: none; }
+  .step--now { background: var(--surface); box-shadow: inset 0 0 0 3px #000; }
+  .step--now .step__n { background: var(--warn); box-shadow: inset 0 0 0 2px #000; }
+  .step__role { font-size: 15px; color: var(--muted); }
+  .step__what { font-weight: 700; font-size: 18px; line-height: 1.3; }
+
+  .desk-record .comments { gap: 10px; }
+  .exp__photo { width: 280px; }
+  .exp { grid-template-columns: 280px minmax(0, 1fr); }
+  .ask { display: grid; gap: 8px; }
+  .ask .field {
+    min-height: 72px; padding: 14px 18px; border-radius: 16px;
+    background: var(--surface); box-shadow: inset 0 0 0 2px var(--text);
+    font-weight: 500; font-size: 18px; line-height: 1.35;
+  }
+  .ask .field::after { content: ""; display: inline-block; width: 2px; height: 1.1em; margin-left: 2px; vertical-align: -3px; background: var(--text); }
+  .desk-list__item:not(button) { cursor: default; }
+</style>
+</head>
+<body>
+
+<!-- ============ 1. Витрата на перевірці ============ -->
+<section class="screen desk" data-route="#/work" data-title="Бухгалтер · витрати на перевірці" data-level="1">
+  <header class="desk__top">
+    <p class="desk__who"><b>Бухгалтер</b> Ірина&nbsp;К.</p>
+    <p class="desk__time num">Чт, 10.12 · 13:38</p>
+  </header>
+  <nav class="desk-list">
+    <h2 class="desk-list__title">Витрати на перевірці</h2>
+    <button class="desk-list__item desk-list__item--on" data-go="#/work">
+      <span class="desk-list__main"><b class="num">768,00 EUR</b><span>Заправка · 2612-00041 · Гнатюк&nbsp;М.</span></span>
+      <span class="chip chip--wait"><span data-icon="l:hourglass"></span>Твоя черга</span>
+    </button>
+    <div class="desk-list__item">
+      <span class="desk-list__main"><b class="num">36,00 EUR</b><span>Стоянка · 2612-00021</span></span>
+      <span class="chip chip--wait"><span data-icon="l:hourglass"></span>Твоя черга</span>
+    </div>
+    <div class="desk-list__item">
+      <span class="desk-list__main"><b class="num">54,20 EUR</b><span>Платна дорога · 2612-00038</span></span>
+      <span class="chip"><span data-icon="l:clock"></span>У&nbsp;логіста</span>
+    </div>
+  </nav>
+  <article class="desk-record">
+    <header class="desk-record__head">
+      <div>
+        <p class="meta num">Рейс 2612-00041 · Гнатюк&nbsp;М. · 10.12, 11:42 за Києвом</p>
+        <h1 class="desk-record__title">Заправка · Запоріжжя → Катовіце</h1>
+      </div>
+    </header>
+    <div class="exp">
+      <figure class="photo exp__photo">
+        <span class="paper paper--receipt"><i class="h"></i><i></i><i class="s"></i><i></i><i class="s"></i><i></i><i class="box"></i><i class="s"></i></span>
+      </figure>
+      <div class="exp__side">
+        <p class="exp__sum num">768,00 EUR</p>
+        <dl class="kv exp__facts">
+          <div><dt>Пальне</dt><dd class="num">480,00 л</dd></div>
+          <div><dt>Оплата</dt><dd>Картка</dd></div>
+          <div><dt>Чек</dt><dd>Фото є</dd></div>
+        </dl>
+        <ol class="steps">
+          <li class="step step--done">
+            <span class="step__n"><span data-icon="l:check"></span></span>
+            <span><span class="step__role">Логіст</span><br><span class="step__what num">Погоджено · Оксана&nbsp;М. · 12:05 за Києвом</span></span>
+          </li>
+          <li class="step step--now">
+            <span class="step__n">2</span>
+            <span><span class="step__role">Бухгалтер — ти</span><br><span class="step__what">Перевір чек і&nbsp;суму</span></span>
+            <span class="chip chip--wait"><span data-icon="l:hourglass"></span>Очікує рішення бухгалтера</span>
+          </li>
+        </ol>
+        <p class="meta">Щось на&nbsp;чеку не&nbsp;видно? Спитай водія в&nbsp;цьому записі.</p>
+      </div>
+    </div>
+    <footer class="desk-record__foot">
+      <button class="btn btn--primary" data-primary data-go="#/asked"><span data-icon="l:send"></span>Написати водію</button>
+      <button class="btn btn--secondary" data-go="#/work"><span data-icon="l:check"></span>Прийняти до обліку</button>
+      <button class="btn btn--secondary" data-go="#/work"><span data-icon="l:x"></span>Не прийнято</button>
+    </footer>
+  </article>
+</section>
+
+<!-- ============ 2. Бухгалтер пише водієві ============ -->
+<section class="screen desk" data-route="#/asked" data-title="Бухгалтер · питання водієві" data-level="2">
+  <header class="desk__top">
+    <p class="desk__who"><b>Бухгалтер</b> Ірина&nbsp;К.</p>
+    <p class="desk__time num">Чт, 10.12 · 13:40</p>
+  </header>
+  <nav class="desk-list">
+    <h2 class="desk-list__title">Витрати на перевірці</h2>
+    <button class="desk-list__item desk-list__item--on" data-go="#/work">
+      <span class="desk-list__main"><b class="num">768,00 EUR</b><span>Заправка · 2612-00041 · Гнатюк&nbsp;М.</span></span>
+      <span class="chip chip--wait"><span data-icon="l:hourglass"></span>Твоя черга</span>
+    </button>
+    <div class="desk-list__item">
+      <span class="desk-list__main"><b class="num">36,00 EUR</b><span>Стоянка · 2612-00021</span></span>
+      <span class="chip chip--wait"><span data-icon="l:hourglass"></span>Твоя черга</span>
+    </div>
+    <div class="desk-list__item">
+      <span class="desk-list__main"><b class="num">54,20 EUR</b><span>Платна дорога · 2612-00038</span></span>
+      <span class="chip"><span data-icon="l:clock"></span>У&nbsp;логіста</span>
+    </div>
+  </nav>
+  <article class="desk-record">
+    <header class="desk-record__head">
+      <div>
+        <p class="meta num">Рейс 2612-00041 · Гнатюк&nbsp;М. · 10.12, 11:42 за Києвом</p>
+        <h1 class="desk-record__title">Заправка · Запоріжжя → Катовіце</h1>
+      </div>
+    </header>
+    <div class="exp">
+      <figure class="photo exp__photo">
+        <span class="paper paper--receipt"><i class="h"></i><i></i><i class="s"></i><i></i><i class="s"></i><i></i><i class="box"></i><i class="s"></i></span>
+      </figure>
+      <div class="exp__side">
+        <p class="exp__sum num">768,00 EUR</p>
+        <dl class="kv exp__facts">
+          <div><dt>Пальне</dt><dd class="num">480,00 л</dd></div>
+          <div><dt>Оплата</dt><dd>Картка</dd></div>
+          <div><dt>Чек</dt><dd>Фото є</dd></div>
+        </dl>
+        <ol class="steps">
+          <li class="step step--done">
+            <span class="step__n"><span data-icon="l:check"></span></span>
+            <span><span class="step__role">Логіст</span><br><span class="step__what num">Погоджено · Оксана&nbsp;М. · 12:05 за Києвом</span></span>
+          </li>
+          <li class="step step--now">
+            <span class="step__n">2</span>
+            <span><span class="step__role">Бухгалтер — ти</span><br><span class="step__what">Перевір чек і&nbsp;суму</span></span>
+            <span class="chip chip--wait"><span data-icon="l:hourglass"></span>Очікує рішення бухгалтера</span>
+          </li>
+        </ol>
+        <div class="ask">
+          <p class="lead">Коментар водію</p>
+          <p class="field">Чек нечіткий: яка АЗС?</p>
+          <p class="meta">Водій побачить коментар у&nbsp;цьому записі</p>
+        </div>
+      </div>
+    </div>
+    <footer class="desk-record__foot">
+      <button class="btn btn--primary" data-primary data-go="#/comment"><span data-icon="l:send"></span>Надіслати</button>
+      <button class="btn btn--secondary" data-go="#/work"><span data-icon="l:x"></span>Скасувати</button>
+    </footer>
+  </article>
+</section>
+
+<!-- ============ 3. Відповідь водія ============ -->
+<section class="screen desk" data-route="#/comment" data-title="Бухгалтер · відповідь водія" data-level="2">
+  <header class="desk__top">
+    <p class="desk__who"><b>Бухгалтер</b> Ірина&nbsp;К.</p>
+    <p class="desk__time num">Чт, 10.12 · 14:05</p>
+  </header>
+  <nav class="desk-list">
+    <h2 class="desk-list__title">Витрати на перевірці</h2>
+    <button class="desk-list__item desk-list__item--on" data-go="#/work">
+      <span class="desk-list__main"><b class="num">768,00 EUR</b><span>Заправка · 2612-00041 · Гнатюк&nbsp;М.</span></span>
+      <span class="chip chip--wait"><span data-icon="l:send"></span>Водій відповів</span>
+    </button>
+    <div class="desk-list__item">
+      <span class="desk-list__main"><b class="num">36,00 EUR</b><span>Стоянка · 2612-00021</span></span>
+      <span class="chip chip--wait"><span data-icon="l:hourglass"></span>Твоя черга</span>
+    </div>
+    <div class="desk-list__item">
+      <span class="desk-list__main"><b class="num">54,20 EUR</b><span>Платна дорога · 2612-00038</span></span>
+      <span class="chip"><span data-icon="l:clock"></span>У&nbsp;логіста</span>
+    </div>
+  </nav>
+  <article class="desk-record">
+    <header class="desk-record__head">
+      <div>
+        <p class="meta num">Рейс 2612-00041 · Гнатюк&nbsp;М. · 10.12, 11:42 за Києвом</p>
+        <h1 class="desk-record__title">Заправка · Запоріжжя → Катовіце</h1>
+      </div>
+    </header>
+    <div class="exp">
+      <figure class="photo exp__photo">
+        <span class="paper paper--receipt"><i class="h"></i><i></i><i class="s"></i><i></i><i class="s"></i><i></i><i class="box"></i><i class="s"></i></span>
+      </figure>
+      <div class="exp__side">
+        <p class="exp__sum num">768,00 EUR</p>
+        <dl class="kv exp__facts">
+          <div><dt>Пальне</dt><dd class="num">480,00 л</dd></div>
+          <div><dt>Оплата</dt><dd>Картка</dd></div>
+          <div><dt>Чек</dt><dd>Фото є</dd></div>
+        </dl>
+        <ol class="steps">
+          <li class="step step--done">
+            <span class="step__n"><span data-icon="l:check"></span></span>
+            <span><span class="step__role">Логіст</span><br><span class="step__what num">Погоджено · Оксана&nbsp;М. · 12:05 за Києвом</span></span>
+          </li>
+          <li class="step step--now">
+            <span class="step__n">2</span>
+            <span><span class="step__role">Бухгалтер — ти</span><br><span class="step__what">Перевір чек і&nbsp;суму</span></span>
+            <span class="chip chip--wait"><span data-icon="l:hourglass"></span>Очікує рішення бухгалтера</span>
+          </li>
+        </ol>
+        <div class="comments">
+          <div class="comment comment--mine">
+            <p class="comment__who num">Ти · 13:40 за Києвом</p>
+            <q class="comment__text">Чек нечіткий: яка АЗС?</q>
+          </div>
+          <div class="comment">
+            <p class="comment__who num">Гнатюк&nbsp;М. · 13:52 за Києвом</p>
+            <q class="comment__text">Orlen, Ярослав</q>
+          </div>
+        </div>
+      </div>
+    </div>
+    <footer class="desk-record__foot">
+      <button class="btn btn--primary" data-primary data-go="#/accounted"><span data-icon="l:check"></span>Прийняти до обліку</button>
+      <button class="btn btn--secondary" data-go="#/work"><span data-icon="l:x"></span>Не прийнято</button>
+      <button class="btn btn--secondary" data-go="#/asked"><span data-icon="l:send"></span>Написати водію</button>
+    </footer>
+  </article>
+</section>
+
+<!-- ============ 4. Прийнято до обліку ============ -->
+<section class="screen desk" data-route="#/accounted" data-title="Бухгалтер · прийнято до обліку" data-level="1">
+  <header class="desk__top">
+    <p class="desk__who"><b>Бухгалтер</b> Ірина&nbsp;К.</p>
+    <p class="desk__time num">Чт, 10.12 · 14:06</p>
+  </header>
+  <nav class="desk-list">
+    <h2 class="desk-list__title">Витрати на перевірці</h2>
+    <button class="desk-list__item desk-list__item--on" data-go="#/work">
+      <span class="desk-list__main"><b class="num">768,00 EUR</b><span>Заправка · 2612-00041 · Гнатюк&nbsp;М.</span></span>
+      <span class="chip chip--go"><span data-icon="l:check"></span>Прийнято</span>
+    </button>
+    <div class="desk-list__item">
+      <span class="desk-list__main"><b class="num">36,00 EUR</b><span>Стоянка · 2612-00021</span></span>
+      <span class="chip chip--wait"><span data-icon="l:hourglass"></span>Твоя черга</span>
+    </div>
+    <div class="desk-list__item">
+      <span class="desk-list__main"><b class="num">54,20 EUR</b><span>Платна дорога · 2612-00038</span></span>
+      <span class="chip"><span data-icon="l:clock"></span>У&nbsp;логіста</span>
+    </div>
+  </nav>
+  <article class="desk-record">
+    <header class="desk-record__head">
+      <div>
+        <p class="meta num">Рейс 2612-00041 · Гнатюк&nbsp;М. · 10.12, 11:42 за Києвом</p>
+        <h1 class="desk-record__title">Заправка · Запоріжжя → Катовіце</h1>
+      </div>
+    </header>
+    <div class="exp">
+      <figure class="photo exp__photo">
+        <span class="paper paper--receipt"><i class="h"></i><i></i><i class="s"></i><i></i><i class="s"></i><i></i><i class="box"></i><i class="s"></i></span>
+      </figure>
+      <div class="exp__side">
+        <p class="exp__sum num">768,00 EUR</p>
+        <dl class="kv exp__facts">
+          <div><dt>Пальне</dt><dd class="num">480,00 л</dd></div>
+          <div><dt>Оплата</dt><dd>Картка</dd></div>
+          <div><dt>Чек</dt><dd>Фото є</dd></div>
+        </dl>
+        <ol class="steps">
+          <li class="step step--done">
+            <span class="step__n"><span data-icon="l:check"></span></span>
+            <span><span class="step__role">Логіст</span><br><span class="step__what num">Погоджено · Оксана&nbsp;М. · 12:05 за Києвом</span></span>
+          </li>
+          <li class="step step--done">
+            <span class="step__n"><span data-icon="l:check"></span></span>
+            <span><span class="step__role">Бухгалтер — ти</span><br><span class="step__what num">Прийнято до обліку · 14:06 за Києвом</span></span>
+          </li>
+        </ol>
+        <div class="comments">
+          <div class="comment comment--mine">
+            <p class="comment__who num">Ти · 13:40 за Києвом</p>
+            <q class="comment__text">Чек нечіткий: яка АЗС?</q>
+          </div>
+          <div class="comment">
+            <p class="comment__who num">Гнатюк&nbsp;М. · 13:52 за Києвом</p>
+            <q class="comment__text">Orlen, Ярослав</q>
+          </div>
+        </div>
+      </div>
+    </div>
+    <footer class="desk-record__foot">
+      <p class="line"><span data-icon="l:send"></span>Водій бачить: «Прийнято до обліку».</p>
+    </footer>
+  </article>
+</section>
+
+<script src="../_shared/icons.js"></script>
+<script src="../_shared/mock.js"></script>
+<script src="../_shared/live-rules.js"></script>
+<script src="../_shared/live.js"></script>
+</body>
+</html>

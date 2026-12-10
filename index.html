@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KTL · застосунок водія — макет</title>
+<link rel="stylesheet" href="_shared/fonts/e-ukraine.css">
+<link rel="stylesheet" href="_shared/app.css">
+<style>
+  /* Обкладинка макета. Рушія екранів тут немає: один блок [data-route] для tools/shoot.mjs.
+     Посилання ролей залежать від ширини: свій пристрій — файл напряму, чужий — у рамці view.html. */
+  .cover[data-route] {
+    display: grid; grid-template-columns: minmax(0, 640px) auto; justify-content: center; align-items: center;
+    column-gap: 96px; padding: 28px 48px;
+  }
+  .intro { display: flex; flex-direction: column; gap: 20px; }
+  .note-mock {
+    align-self: flex-start; padding: 8px 16px; border-radius: 16px; box-shadow: inset 0 0 0 2px var(--text);
+    font-weight: 500; font-size: 16px; line-height: 1.35;
+  }
+  .cover h1 { font-weight: 700; font-size: 64px; line-height: 1.04; letter-spacing: -0.01em; }
+  .cover .lead { max-width: 30ch; font-weight: 400; font-size: 22px; line-height: 1.4; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+  .watch { align-self: flex-start; width: auto; min-height: 72px; padding: 0 32px 0 26px; text-decoration: none; font-size: 21px; }
+  .roles__title { margin-top: 4px; font-weight: 500; font-size: 20px; }
+  .roles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: -8px 0 0; padding: 0; list-style: none; }
+  .role {
+    display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; column-gap: 14px;
+    min-height: 68px; padding: 10px 14px 10px 12px; border-radius: 22px;
+    background: var(--surface); color: var(--text); text-decoration: none;
+  }
+  .role:focus-visible, .watch:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+  .role__icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--bg); font-size: 22px; }
+  .role__name { font-weight: 700; font-size: 18px; line-height: 1.2; }
+  .role__dev { display: block; margin-top: 2px; font-weight: 400; font-size: 15px; color: var(--muted); }
+  .role__chev { font-size: 20px; }
+  .role--wrap { grid-column: 1 / -1; }
+  /* «Водій» — біла, як інші ролі, лише з обвідкою: чорна на сторінці одна — «Дивитися за сценарієм» */
+  .role--driver { min-height: 72px; box-shadow: inset 0 0 0 2px var(--text); }
+  .role--driver .role__name { font-size: 20px; }
+  .module { font-size: 15px; color: var(--muted); }
+
+  /* Праворуч — справжній застосунок водія в рамці телефона */
+  .live { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  .live__phone { width: calc(384px * var(--s)); height: calc(824px * var(--s)); --s: .96; }
+  .live__inner { width: 384px; height: 824px; padding: 12px; border-radius: 54px; background: #000; transform: scale(var(--s)); transform-origin: 0 0; }
+  .live__inner iframe { display: block; width: 360px; height: 800px; border: 0; border-radius: 42px; background: var(--bg); }
+  .live__hint { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--muted); }
+  .live__hint [data-icon] { font-size: 18px; color: var(--text); }
+  @media (max-height: 940px) { .live__phone { --s: .84; } }
+  @media (max-height: 800px) { .live__phone { --s: .72; } }
+
+  @media (max-width: 1180px) { .cover[data-route] { column-gap: 48px; padding: 32px; } .cover h1 { font-size: 52px; } }
+  @media (max-width: 900px) {
+    .cover[data-route] { display: block; padding: 20px 16px 28px; }
+    .live { display: none; }
+    .intro { gap: 20px; }
+    .cover h1 { font-size: 42px; }
+    .cover .lead { font-size: 20px; }
+    .ctas { flex-direction: column; }
+    .watch { align-self: stretch; min-height: 76px; }
+    .roles { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .role { min-height: 64px; }
+    .module, .role__dev { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+<main class="cover" data-route="#/cover" data-title="Обкладинка" data-level="2">
+  <div class="intro">
+    <p class="note-mock">Ілюстрація, не готовий <span class="nowrap">продукт · дані умовні</span></p>
+    <h1>Застосунок<br> водія KTL</h1>
+    <p class="lead">Одна дія — одна велика кнопка. Офіс відповідає водієві в тому самому записі.</p>
+    <div class="ctas">
+      <a class="btn btn--primary watch" href="demo.html" data-go="demo.html" data-primary><span data-icon="l:hand"></span>Живий демо-режим</a>
+      <a class="btn btn--secondary watch" href="view.html#1" data-go="view.html#1"><span data-icon="l:play"></span>За сценарієм</a>
+    </div>
+
+    <h2 class="roles__title">Хто що бачить</h2>
+    <ul class="roles">
+      <li class="role--wrap"><a class="role role--driver" href="view.html#driver" data-wide="view.html#driver" data-narrow="driver/index.html" data-go="driver"><span class="role__icon"><span data-icon="l:truck"></span></span><span class="role__name">Водій<span class="role__dev">телефон</span></span><span class="role__chev" data-icon="l:chevron-right"></span></a></li>
+      <li><a class="role" href="view.html#logist-phone" data-wide="view.html#logist-phone" data-narrow="roles/logist-phone.html" data-go="logist-phone"><span class="role__icon"><span data-icon="l:stamp"></span></span><span class="role__name">Логіст<span class="role__dev">телефон</span></span><span class="role__chev" data-icon="l:chevron-right"></span></a></li>
+      <li><a class="role" href="roles/logist-desk.html" data-wide="roles/logist-desk.html" data-narrow="view.html#logist-desk" data-go="logist-desk"><span class="role__icon"><span data-icon="l:stamp"></span></span><span class="role__name">Логіст<span class="role__dev">комп'ютер</span></span><span class="role__chev" data-icon="l:chevron-right"></span></a></li>
+      <li><a class="role" href="view.html#mechanic" data-wide="view.html#mechanic" data-narrow="roles/mechanic.html" data-go="mechanic"><span class="role__icon"><span data-icon="l:wrench"></span></span><span class="role__name">Механік<span class="role__dev">телефон</span></span><span class="role__chev" data-icon="l:chevron-right"></span></a></li>
+      <li><a class="role" href="view.html#guard" data-wide="view.html#guard" data-narrow="roles/guard.html" data-go="guard"><span class="role__icon"><span data-icon="l:qr-code"></span></span><span class="role__name">Охоронець КТП<span class="role__dev">телефон</span></span><span class="role__chev" data-icon="l:chevron-right"></span></a></li>
+      <li><a class="role" href="roles/accountant.html" data-wide="roles/accountant.html" data-narrow="view.html#accountant" data-go="accountant"><span class="role__icon"><span data-icon="l:file-text"></span></span><span class="role__name">Бухгалтер<span class="role__dev">комп'ютер</span></span><span class="role__chev" data-icon="l:chevron-right"></span></a></li>
+      <li><a class="role" href="roles/director.html" data-wide="roles/director.html" data-narrow="view.html#director" data-go="director"><span class="role__icon"><span data-icon="l:route"></span></span><span class="role__name">Керівник<span class="role__dev">комп'ютер</span></span><span class="role__chev" data-icon="l:chevron-right"></span></a></li>
+    </ul>
+    <p class="module">Е-ТТН · підпис водія · окремий модуль</p>
+  </div>
+
+  <div class="live">
+    <div class="live__phone"><div class="live__inner"><iframe src="driver/index.html#/home" title="Застосунок водія" loading="lazy"></iframe></div></div>
+    <p class="live__hint"><span data-icon="l:hand"></span>Натискай — кнопки працюють</p>
+  </div>
+</main>
+<script>
+  // Для tools/shoot.mjs: одна «адреса» обкладинки.
+  window.__ROUTES__ = [{ hash: '#/cover', title: 'Обкладинка', level: 2, waiting: false }];
+  // На вузькому екрані телефонні ролі відкриваються напряму, комп'ютерні — у рамці монітора; на широкому — навпаки.
+  (function () {
+    var narrow = matchMedia('(max-width: 900px)');
+    function links() {
+      Array.prototype.forEach.call(document.querySelectorAll('a[data-wide]'), function (a) {
+        a.href = narrow.matches ? a.getAttribute('data-narrow') : a.getAttribute('data-wide');
+      });
+    }
+    links();
+    if (narrow.addEventListener) narrow.addEventListener('change', links); else narrow.addListener(links);
+  })();
+</script>
+<script src="_shared/icons.js"></script>
+</body>
+</html>

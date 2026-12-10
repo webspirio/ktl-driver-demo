@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KTL · Механік</title>
+<link rel="stylesheet" href="../_shared/fonts/e-ukraine.css">
+<link rel="stylesheet" href="../_shared/app.css">
+<style>
+  /* Лише те, чого немає в app.css: черга без розтягування, заглушка фото шини, поле коментаря. */
+  .queue { flex: none; }
+  .queue-end { margin-top: 20px; padding: 0 8px; font-size: 16px; color: var(--muted); }
+  .queue-wait { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+  .queue-wait [data-icon] { font-size: 18px; }
+  .tyre { width: 64%; aspect-ratio: 1; border-radius: 50%; position: relative;
+    background: radial-gradient(circle, #5C6166 0 30%, #12161A 31% 58%, #262C33 59% 100%); }
+  .tyre::after { content: ""; position: absolute; left: 16%; top: 50%; width: 26%; height: 4px; border-radius: 2px;
+    background: #FFD60A; transform: rotate(-24deg); }
+  .field { min-height: 200px; padding: 20px; border-radius: var(--radius); background: var(--surface);
+    box-shadow: inset 0 0 0 3px var(--text); font-weight: 500; font-size: 20px; line-height: 1.4; }
+  .field__caret { display: inline-block; width: 2px; height: 1.2em; margin-left: 2px; vertical-align: -.2em; background: var(--text); }
+  .reply-photo { display: flex; align-items: center; gap: 12px; }
+  .reply-photo .photo { width: 48px; flex: none; border-radius: 10px; }
+  .record--sm { grid-template-columns: 64px 1fr; align-items: center; }
+  .kv-line { margin-top: 8px; }
+  /* Довгий запис: смуга дій лишається внизу екрана */
+  .screen__foot--sticky { position: sticky; bottom: 0; background: var(--bg); padding-top: 12px; }
+  .reply-photo .photo > [data-icon] { font-size: 24px; }
+</style>
+</head>
+<body>
+
+<!-- 1. Черга механіка: «Чекають на тебе» -->
+<section class="screen screen--home" data-route="#/queue" data-title="Механік · черга" data-level="1">
+  <header class="who">
+    <h1 class="who__name">Петро С.</h1>
+    <p class="who__car">Механік · база KTL</p>
+  </header>
+  <h2 class="screen__title" style="margin-top:24px">Чекають на тебе</h2>
+  <div class="home-btns queue">
+    <button class="btn btn--home btn--home-main" data-go="#/exit">
+      <span class="btn__title">Виїзд з&nbsp;бази</span>
+      <span class="btn__row"><span><span class="btn__next">Гнатюк&nbsp;М.</span><span class="btn__meta queue-wait num"><span data-icon="l:hourglass"></span>Запит · 08:02</span></span><span class="btn__dot"><span data-icon="l:arrow-left" class="fwd"></span></span></span>
+    </button>
+  </div>
+  <p class="queue-end line meta"><span data-icon="l:circle-check"></span>Більше нічого не чекає</p>
+</section>
+
+<!-- 1б. Черга 08.12, 11:20: нове звернення від водія -->
+<section class="screen screen--home" data-route="#/queue/new" data-title="Механік · черга, нове звернення" data-level="1">
+  <header class="who">
+    <h1 class="who__name">Петро С.</h1>
+    <p class="who__car">Механік · база KTL</p>
+  </header>
+  <h2 class="screen__title" style="margin-top:24px">Чекають на тебе</h2>
+  <div class="home-btns queue">
+    <button class="btn btn--home btn--home-main" data-go="#/request/new">
+      <span class="btn__title">Шиномонтаж · причіп</span>
+      <span class="btn__row"><span><span class="btn__next">Гнатюк&nbsp;М.</span><span class="btn__meta queue-wait num"><span data-icon="l:circle-alert"></span>Нове · 11:20</span></span><span class="btn__dot"><span data-icon="l:arrow-left" class="fwd"></span></span></span>
+    </button>
+  </div>
+  <p class="queue-end line meta"><span data-icon="l:circle-check"></span>Більше нічого не чекає</p>
+</section>
+
+<!-- 1г. Черга 08.12 після закриття звернення: нічого не чекає -->
+<section class="screen screen--home" data-route="#/queue/empty" data-title="Механік · черга порожня" data-level="1">
+  <header class="who">
+    <h1 class="who__name">Петро С.</h1>
+    <p class="who__car">Механік · база KTL</p>
+  </header>
+  <h2 class="screen__title" style="margin-top:24px">Чекають на тебе</h2>
+  <p class="queue-end line meta"><span data-icon="l:circle-check"></span>Нічого не чекає</p>
+</section>
+
+<!-- 1в. Нове звернення: фото, опис, одометр; коментарів ще немає -->
+<section class="screen" data-route="#/request/new" data-title="Механік · нове звернення" data-level="2">
+  <div class="topbar">
+    <button class="back" data-go="#/queue/new"><span data-icon="l:arrow-left"></span>Черга</button>
+    <span class="topbar__meta num">Звернення<br>08.12</span>
+  </div>
+  <div class="screen__body">
+    <h1 class="screen__title">Шиномонтаж</h1>
+    <div class="card">
+      <div class="record record--sm">
+        <div class="photo" aria-hidden="true"><span class="tyre"></span></div>
+        <dl class="kv">
+          <div><dt class="num">Гнатюк&nbsp;М. · 11:20</dt><dd>Поріз боковини шини, <span class="nowrap">3-тя</span> вісь, права</dd></div>
+        </dl>
+      </div>
+      <p class="meta num kv-line">Причіп АР&nbsp;6034&nbsp;ХТ · 411&nbsp;742&nbsp;км</p>
+    </div>
+    <p class="note"><b>Водій чекає.</b> Напиши, що робити: він побачить це в&nbsp;зверненні.</p>
+  </div>
+  <div class="screen__foot">
+    <button class="btn btn--primary" data-primary data-go="#/tool/comment"><span data-icon="l:send"></span>Написати водію</button>
+  </div>
+</section>
+
+<!-- 1а. Черга 08.12: водій відповів у зверненні -->
+<section class="screen screen--home" data-route="#/queue/tire" data-title="Механік · черга, звернення" data-level="1">
+  <header class="who">
+    <h1 class="who__name">Петро С.</h1>
+    <p class="who__car">Механік · база KTL</p>
+  </header>
+  <h2 class="screen__title" style="margin-top:24px">Чекають на тебе</h2>
+  <div class="home-btns queue">
+    <button class="btn btn--home btn--home-main" data-go="#/request">
+      <span class="btn__title">Шиномонтаж · причіп</span>
+      <span class="btn__row"><span><span class="btn__next">Гнатюк&nbsp;М.</span><span class="btn__meta queue-wait num"><span data-icon="l:send"></span>Відповів · 14:05</span></span><span class="btn__dot"><span data-icon="l:arrow-left" class="fwd"></span></span></span>
+    </button>
+  </div>
+  <p class="queue-end line meta"><span data-icon="l:circle-check"></span>Більше нічого не чекає</p>
+</section>
+
+<!-- 2. Звернення водія: фото, опис, одометр, коментарі -->
+<section class="screen" data-route="#/request" data-title="Механік · звернення" data-level="2">
+  <div class="topbar">
+    <button class="back" data-go="#/queue/tire"><span data-icon="l:arrow-left"></span>Черга</button>
+    <span class="topbar__meta num">Звернення<br>08.12</span>
+  </div>
+  <div class="screen__body">
+    <h1 class="screen__title">Шиномонтаж</h1>
+    <div class="card">
+      <div class="record record--sm">
+        <div class="photo" aria-hidden="true"><span class="tyre"></span></div>
+        <dl class="kv">
+          <div><dt class="num">Гнатюк&nbsp;М. · 11:20</dt><dd>Поріз боковини шини, <span class="nowrap">3-тя</span> вісь, права</dd></div>
+        </dl>
+      </div>
+      <p class="meta num kv-line">Причіп АР&nbsp;6034&nbsp;ХТ · 411&nbsp;742&nbsp;км</p>
+    </div>
+    <div class="comments">
+      <div class="comment comment--mine">
+        <p class="comment__who num">Ти · 11:26</p>
+        <q class="comment__text">Став запаску. Їдь на шиномонтаж в&nbsp;Умані. Після заміни сфотографуй серійний номер нової шини.</q>
+      </div>
+      <div class="comment">
+        <p class="comment__who num">Гнатюк&nbsp;М. · 14:05</p>
+        <p class="reply-photo"><span class="photo" aria-hidden="true"><span data-icon="l:hash"></span></span><q class="comment__text">Замінив, їду далі</q></p>
+      </div>
+    </div>
+  </div>
+  <div class="screen__foot screen__foot--sticky">
+    <button class="btn btn--secondary" data-go="#/tool/comment/more"><span data-icon="l:send"></span>Написати водію</button>
+    <button class="btn btn--primary" data-primary data-go="#/closed"><span data-icon="l:check"></span>Закрити звернення</button>
+  </div>
+</section>
+
+<!-- 3. Інструмент: коментар водію (закривається «✕») -->
+<section class="screen" data-route="#/tool/comment" data-title="Механік · коментар водію" data-level="2">
+  <div class="topbar">
+    <button class="back back--close" data-go="#/request/new" aria-label="Закрити"><span data-icon="l:x"></span></button>
+    <h1 class="topbar__title">Коментар водію</h1>
+  </div>
+  <div class="screen__body">
+    <p class="meta">Шиномонтаж · причіп АР&nbsp;6034&nbsp;ХТ · Гнатюк&nbsp;М.</p>
+    <div class="field">Став запаску. Їдь на шиномонтаж в&nbsp;Умані. Після заміни сфотографуй серійний номер нової шини.<span class="field__caret"></span></div>
+    <p class="meta">Водій побачить коментар у&nbsp;цьому зверненні</p>
+  </div>
+  <div class="screen__foot">
+    <button class="btn btn--primary" data-primary data-go="#/request/sent"><span data-icon="l:send"></span>Надіслати</button>
+  </div>
+</section>
+
+<!-- 3б. Інструмент із запису після відповіді водія: «✕» повертає до звернення -->
+<section class="screen" data-route="#/tool/comment/more" data-title="Механік · ще коментар водію" data-level="2">
+  <div class="topbar">
+    <button class="back back--close" data-go="#/request" aria-label="Закрити"><span data-icon="l:x"></span></button>
+    <h1 class="topbar__title">Коментар водію</h1>
+  </div>
+  <div class="screen__body">
+    <p class="meta">Шиномонтаж · причіп АР&nbsp;6034&nbsp;ХТ · Гнатюк&nbsp;М.</p>
+    <div class="comment">
+      <p class="comment__who num">Гнатюк&nbsp;М. · 14:05</p>
+      <q class="comment__text">Замінив, їду далі</q>
+    </div>
+    <div class="field"><span class="field__caret"></span></div>
+    <p class="meta">Водій побачить коментар у&nbsp;цьому зверненні</p>
+  </div>
+  <div class="screen__foot">
+    <button class="btn btn--primary" data-primary data-go="#/request"><span data-icon="l:send"></span>Надіслати</button>
+  </div>
+</section>
+
+<!-- 3а. Коментар надіслано: чекаємо водія -->
+<section class="screen" data-route="#/request/sent" data-title="Механік · коментар надіслано" data-level="2" data-waiting>
+  <div class="topbar">
+    <button class="back" data-go="#/queue/tire"><span data-icon="l:arrow-left"></span>Черга</button>
+    <span class="topbar__meta num">Звернення<br>08.12</span>
+  </div>
+  <div class="screen__body">
+    <h1 class="screen__title">Шиномонтаж</h1>
+    <div class="card">
+      <div class="record record--sm">
+        <div class="photo" aria-hidden="true"><span class="tyre"></span></div>
+        <dl class="kv">
+          <div><dt class="num">Гнатюк&nbsp;М. · 11:20</dt><dd>Поріз боковини шини, <span class="nowrap">3-тя</span> вісь, права</dd></div>
+        </dl>
+      </div>
+      <p class="meta num kv-line">Причіп АР&nbsp;6034&nbsp;ХТ · 411&nbsp;742&nbsp;км</p>
+    </div>
+    <div class="comments">
+      <div class="comment comment--mine">
+        <p class="comment__who num">Ти · 11:26</p>
+        <q class="comment__text">Став запаску. Їдь на шиномонтаж в&nbsp;Умані. Після заміни сфотографуй серійний номер нової шини.</q>
+      </div>
+    </div>
+    <p class="note"><b>Далі:</b> Гнатюк&nbsp;М. сфотографує результат і&nbsp;відповість</p>
+  </div>
+</section>
+
+<!-- 4. Звернення закрито -->
+<section class="screen" data-route="#/closed" data-title="Механік · закрито" data-level="2">
+  <div class="topbar">
+    <button class="back" data-go="#/queue/tire"><span data-icon="l:arrow-left"></span>Черга</button>
+    <span class="topbar__meta num">Звернення<br>08.12</span>
+  </div>
+  <div class="plate plate--go">
+    <div class="plate__head">
+      <span data-icon="l:circle-check"></span>
+      <p class="plate__word plate__word--long">Закрито</p>
+      <p class="plate__sub">Шиномонтаж · причіп</p>
+    </div>
+    <div class="plate__facts">
+      <p class="line"><span data-icon="l:check"></span><span class="num">14:20 · ти закрив</span></p>
+      <p class="line"><span data-icon="l:truck"></span><span class="num">Гнатюк&nbsp;М. · АР&nbsp;6034&nbsp;ХТ</span></p>
+      <p class="line"><span data-icon="l:images"></span><span>Нова шина · фото є</span></p>
+    </div>
+    <button class="btn btn--primary" data-primary data-go="#/queue/empty"><span data-icon="l:list-checks"></span>До черги</button>
+  </div>
+</section>
+
+<!-- 5. Водій просить виїзд з бази -->
+<section class="screen" data-route="#/exit" data-title="Механік · виїзд з бази" data-level="2">
+  <div class="topbar">
+    <button class="back" data-go="#/queue"><span data-icon="l:arrow-left"></span>Черга</button>
+    <span class="topbar__meta num">Виїзд<br>07.12</span>
+  </div>
+  <div class="screen__body">
+    <h1 class="screen__title">Гнатюк&nbsp;М. просить виїзд з&nbsp;бази</h1>
+    <div class="card">
+      <dl class="kv">
+        <div><dt>Тягач</dt><dd class="num">DAF XF 480 · АР&nbsp;4127&nbsp;ЕК</dd></div>
+        <div><dt>Причіп</dt><dd class="num">АР&nbsp;6034&nbsp;ХТ</dd></div>
+        <div><dt>Одометр</dt><dd class="num">411&nbsp;208&nbsp;км · фото є</dd></div>
+      </dl>
+      <hr class="rule">
+      <p class="line"><span data-icon="l:circle-check"></span><span>Відкритих звернень немає</span></p>
+    </div>
+    <p class="meta num">Запит · 08:02</p>
+  </div>
+  <div class="screen__foot">
+    <button class="btn btn--secondary" data-go="#/exit"><span data-icon="l:hand"></span>Заборонити виїзд</button>
+    <button class="btn btn--primary" data-primary data-go="#/exit/allowed"><span data-icon="l:door-open"></span>Дозволити виїзд</button>
+  </div>
+</section>
+
+<!-- 6. Виїзд дозволено -->
+<section class="screen" data-route="#/exit/allowed" data-title="Механік · виїзд дозволено" data-level="2">
+  <div class="topbar">
+    <button class="back" data-go="#/queue"><span data-icon="l:arrow-left"></span>Черга</button>
+    <span class="topbar__meta num">Виїзд<br>07.12</span>
+  </div>
+  <div class="plate plate--go">
+    <div class="plate__head">
+      <span data-icon="l:circle-check"></span>
+      <p class="plate__word plate__word--long">Виїзд з&nbsp;бази дозволено</p>
+      <p class="plate__sub num">Гнатюк&nbsp;М. · 08:06</p>
+    </div>
+    <div class="plate__facts">
+      <p class="meta">Далі</p>
+      <p class="lead">Водій покаже QR-код охоронцю</p>
+    </div>
+    <button class="btn btn--primary" data-primary data-go="#/queue"><span data-icon="l:list-checks"></span>До черги</button>
+  </div>
+</section>
+
+<!-- 7. Виїзд з бази 14.12: наступний рейс після заїзду 13.12 -->
+<section class="screen" data-route="#/exit/next" data-title="Механік · виїзд з бази 14.12" data-level="2">
+  <div class="topbar">
+    <button class="back" data-go="#/queue"><span data-icon="l:arrow-left"></span>Черга</button>
+    <span class="topbar__meta num">Виїзд<br>14.12</span>
+  </div>
+  <div class="screen__body">
+    <h1 class="screen__title">Гнатюк&nbsp;М. просить виїзд з&nbsp;бази</h1>
+    <div class="card">
+      <dl class="kv">
+        <div><dt>Тягач</dt><dd class="num">DAF XF 480 · АР&nbsp;4127&nbsp;ЕК</dd></div>
+        <div><dt>Причіп</dt><dd class="num">АР&nbsp;6034&nbsp;ХТ</dd></div>
+        <div><dt>Одометр</dt><dd class="num">414&nbsp;118&nbsp;км · фото є</dd></div>
+      </dl>
+      <hr class="rule">
+      <p class="line"><span data-icon="l:circle-check"></span><span>Відкритих звернень немає</span></p>
+    </div>
+    <p class="meta num">Запит · 07:50</p>
+  </div>
+  <div class="screen__foot">
+    <button class="btn btn--secondary" data-go="#/exit/next"><span data-icon="l:hand"></span>Заборонити виїзд</button>
+    <button class="btn btn--primary" data-primary data-go="#/exit/next/allowed"><span data-icon="l:door-open"></span>Дозволити виїзд</button>
+  </div>
+</section>
+<!-- 8. Виїзд 14.12 дозволено -->
+<section class="screen" data-route="#/exit/next/allowed" data-title="Механік · виїзд 14.12 дозволено" data-level="2">
+  <div class="topbar">
+    <button class="back" data-go="#/queue"><span data-icon="l:arrow-left"></span>Черга</button>
+    <span class="topbar__meta num">Виїзд<br>14.12</span>
+  </div>
+  <div class="plate plate--go">
+    <div class="plate__head">
+      <span data-icon="l:circle-check"></span>
+      <p class="plate__word plate__word--long">Виїзд з&nbsp;бази дозволено</p>
+      <p class="plate__sub num">Гнатюк&nbsp;М. · 07:54</p>
+    </div>
+    <div class="plate__facts">
+      <p class="meta">Далі</p>
+      <p class="lead">Водій покаже QR-код охоронцю</p>
+    </div>
+    <button class="btn btn--primary" data-primary data-go="#/queue"><span data-icon="l:list-checks"></span>До черги</button>
+  </div>
+</section>
+<script src="../_shared/icons.js"></script>
+<script src="../_shared/mock.js"></script>
+<script src="../_shared/live-rules.js"></script>
+<script src="../_shared/live.js"></script>
+</body>
+</html>

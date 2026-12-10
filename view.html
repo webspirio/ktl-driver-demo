@@ -1,0 +1,948 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KTL · перегляд за сценарієм</title>
+<link rel="stylesheet" href="_shared/fonts/e-ukraine.css">
+<link rel="stylesheet" href="_shared/app.css">
+<style>
+  /* Перегляд за сценарієм: ліворуч сім ланцюжків, праворуч крок у рамці телефона чи монітора.
+     Адреси: view.html#N — крок N з tour.json (від 1); view.html#driver, #logist-phone … — вільний перегляд одного файлу.
+     Клавіші: → або PageDown — далі, ← або PageUp — назад. */
+  html, body { height: 100%; }
+  body { overflow: hidden; }
+  .view[data-route] {
+    display: grid; grid-template-columns: 340px minmax(0, 1fr);
+    height: 100dvh; min-height: 0;
+  }
+
+  /* ---------- Ліва колонка: сценарії ---------- */
+  .rail { display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow: auto; padding: 12px 16px 12px 24px; }
+  .rail__back {
+    align-self: flex-start; display: inline-flex; align-items: center; gap: 10px;
+    min-height: 44px; padding: 0 20px 0 14px;
+    background: var(--surface); border-radius: var(--pill); color: var(--text); text-decoration: none;
+    font-weight: 700; font-size: 16px;
+  }
+  .rail__back [data-icon] { font-size: 20px; }
+  .chains { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .chain__head {
+    display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 4px 14px 4px 8px;
+    border-radius: 22px; color: var(--text); text-decoration: none; font-weight: 500; font-size: 16px; line-height: 1.25;
+  }
+  .chain__n {
+    flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+    box-shadow: inset 0 0 0 2px var(--text); font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums;
+  }
+  .chain.is-on { background: var(--surface); border-radius: var(--radius); padding: 4px 6px 8px; }
+  .chain.is-on .chain__head { font-weight: 700; }
+  .chain.is-on .chain__n { background: var(--text); color: var(--surface); }
+  .steps { display: none; margin: 8px 0 0; padding: 0; list-style: none; }
+  .chain.is-on .steps { display: grid; gap: 8px; }
+  .step {
+    display: grid; grid-template-columns: 30px minmax(0, 1fr) 20px; column-gap: 12px; align-items: center;
+    min-height: 40px; padding: 8px 12px 8px 8px; border-radius: 16px;
+    color: var(--text); text-decoration: none; font-size: 15px; line-height: 1.3;
+  }
+  .step__n { justify-self: center; min-width: 24px; padding-top: 1px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; color: var(--muted); }
+  .step__who { font-size: 18px; color: var(--muted); }
+  .step.is-on .step__who { color: var(--on-action-muted); }
+  .step.is-done .step__n { color: var(--text); }
+  .step.is-on { background: var(--text); color: var(--surface); }
+  .step.is-on .step__n { color: var(--on-action-muted); }
+  .rail a:focus-visible, .ctl a:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+  /* Підказка «є ще нижче»: тінь унизу списку, поки його можна прокрутити */
+  .rail__more { position: sticky; bottom: -12px; flex: none; height: 48px; margin: -48px -16px -12px -24px; pointer-events: none;
+    background: linear-gradient(rgba(231, 238, 243, 0), var(--bg) 75%); visibility: hidden; }
+  .rail.has-more .rail__more { visibility: visible; }
+
+  /* ---------- Праворуч: підпис кроку, рамка, кнопки ---------- */
+  .stage { display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; min-height: 0; padding: 20px 32px 24px 16px; gap: 16px; }
+  .cap { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "who ctl" "title ctl" "bar bar"; column-gap: 24px; align-items: center; }
+  .cap__who { grid-area: who; display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: 16px; color: var(--muted); }
+  .cap__who [data-icon] { font-size: 22px; color: var(--text); }
+  .cap__who > span { display: inline-flex; align-items: center; gap: 10px; }
+  .cap__who > span[hidden] { display: none; }
+  .cap__title { grid-area: title; margin-top: 4px; font-weight: 500; font-size: 30px; line-height: 1.2; }
+  .cap__bar { grid-area: bar; display: flex; align-items: center; gap: 16px; margin-top: 14px; }
+  .cap__bar[hidden] { display: none; }
+  .bar { flex: 1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: center; gap: 4px; max-width: 520px; }
+  .bar i { height: 8px; border-radius: 4px; background: var(--track); }
+  .bar i.done { background: var(--text); }
+  .bar i.now { height: 14px; border-radius: 7px; background: var(--warn); box-shadow: inset 0 0 0 2px #000; }
+  .cap__count { font-weight: 500; font-size: 16px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .ctl { grid-area: ctl; display: flex; gap: 12px; }
+  .ctl .btn { width: auto; text-decoration: none; white-space: nowrap; }
+  .ctl .btn--secondary { min-height: 56px; padding: 0 22px 0 16px; font-size: 18px; }
+  .ctl .btn--primary { min-height: 64px; padding: 0 22px 0 30px; font-size: 20px; }
+  .ctl .btn--primary [data-icon] { font-size: 26px; }
+  .ctl [aria-disabled="true"] { opacity: .35; pointer-events: none; }
+  .ctl [hidden] { display: none; }
+
+  .frames { position: relative; min-height: 0; display: grid; place-items: center; }
+  .device { display: none; position: relative; overflow: hidden; }
+  .device.is-on { display: block; }
+  .device__inner { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .device iframe { display: none; border: 0; background: var(--bg); }
+  .device iframe.is-on { display: block; }
+
+  /* Телефон 360×800 у чорній рамці */
+  .device--phone .device__inner { width: 384px; height: 824px; padding: 12px; border-radius: 54px; background: #000; }
+  .device--phone .device__glass { width: 360px; height: 800px; border-radius: 42px; overflow: hidden; background: var(--bg); }
+  .device--phone iframe { width: 360px; height: 800px; }
+
+  /* Монітор 1440×900: рамка і підставка */
+  .device--desk .device__inner { width: 1472px; height: 1000px; }
+  .device--desk .device__glass { width: 1472px; height: 932px; padding: 16px; border-radius: 22px; background: #000; }
+  .device--desk iframe { width: 1440px; height: 900px; border-radius: 6px; }
+  .monitor__neck { width: 200px; height: 52px; margin: 0 auto; background: linear-gradient(#000, #2B3035); clip-path: polygon(14% 0, 86% 0, 100% 100%, 0 100%); }
+  .monitor__base { width: 420px; height: 16px; margin: 0 auto; border-radius: 8px 8px 4px 4px; background: #000; }
+
+  /* ---------- Низький широкий екран (1280×720, проєктор): підпис і кнопки — у лівій колонці, рамка на всю висоту ---------- */
+  @media (min-width: 901px) and (max-height: 820px) {
+    .view[data-route] { grid-template-columns: 320px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    .stage { display: contents; }
+    .cap { grid-column: 1; grid-row: 1; grid-template-columns: minmax(0, 1fr); grid-template-areas: "who" "title" "bar" "ctl"; padding: 12px 16px 8px 24px; }
+    .cap__title { font-size: 20px; }
+    .cap__bar { margin-top: 8px; }
+    .ctl { margin-top: 10px; }
+    .ctl .btn { flex: 1; }
+    .ctl .btn--secondary { flex: 0 0 auto; min-height: 48px; padding: 0 16px 0 12px; font-size: 16px; }
+    .ctl .btn--primary { min-height: 56px; padding: 0 14px 0 18px; font-size: 17px; white-space: normal; }
+    .rail { grid-column: 1; grid-row: 2; padding-top: 4px; }
+    .frames { grid-column: 2; grid-row: 1 / -1; padding: 12px 24px 12px 8px; }
+  }
+
+  /* ---------- Вузький екран: усе в одну колонку ---------- */
+  @media (max-width: 900px) {
+    body { overflow: auto; }
+    .view[data-route] { display: flex; flex-direction: column; height: auto; min-height: 100dvh; }
+    .stage { order: 1; display: flex; flex-direction: column; padding: 16px; gap: 12px; }
+    .rail { order: 2; overflow: visible; padding: 8px 16px 24px; }
+    .cap { display: contents; }
+    .cap__who { order: 1; }
+    .cap__title { order: 2; margin-top: -8px; font-size: 22px; }
+    .cap__bar { order: 3; margin-top: 0; }
+    .frames { order: 4; height: auto; }
+    .ctl { order: 5; }
+    .ctl .btn { flex: 1; }
+    .ctl .btn--secondary { flex: 0 0 auto; min-height: 72px; padding: 0 16px 0 12px; gap: 8px; }
+    .ctl .btn--primary { min-height: 72px; padding: 0 12px 0 16px; gap: 8px; white-space: normal; font-size: 18px; }
+    .chains { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .chain.is-on .steps { display: none; }
+    .chain.is-on { padding: 0; }
+    .chain__head { min-height: 56px; height: 100%; padding: 6px 10px 6px 8px; }
+    .chain__n { font-size: 16px; }
+    .rail__back { min-height: 56px; }
+  }
+  /* Вузький телефон: «Завантаження» не вміщується у дві колонки, тож ланцюжки — в одну */
+  @media (max-width: 400px) {
+    .chains { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="view" data-route="#1" data-title="" data-level="2">
+  <aside class="rail" id="rail">
+    <a class="rail__back" href="index.html" data-go="index.html"><span data-icon="l:arrow-left"></span>Обкладинка</a>
+    <a class="rail__back" href="demo.html" data-go="demo.html"><span data-icon="l:hand"></span>Живий демо-режим</a>
+    <ol class="chains" id="chains"></ol>
+    <i class="rail__more" aria-hidden="true"></i>
+  </aside>
+  <main class="stage">
+    <header class="cap">
+      <p class="cap__who" id="who"></p>
+      <p class="cap__title" data-step-title></p>
+      <div class="cap__bar" id="bar-row"><div class="bar" id="bar"></div><span class="cap__count" id="count"></span></div>
+      <nav class="ctl" aria-label="Кроки сценарію">
+        <a class="btn btn--secondary" id="prev" href="#1" data-go="#1"><span data-icon="l:arrow-left"></span>Назад</a>
+        <a class="btn btn--primary" id="next" href="#2" data-go="#2" data-primary><span id="next-label">Далі за сценарієм</span><span class="fwd" data-icon="l:arrow-left"></span></a>
+      </nav>
+    </header>
+    <div class="frames" id="frames">
+      <div class="device device--phone" id="dev-phone"><div class="device__inner"><div class="device__glass"></div></div></div>
+      <div class="device device--desk" id="dev-desk"><div class="device__inner"><div class="device__glass"></div><div class="monitor__neck"></div><div class="monitor__base"></div></div></div>
+    </div>
+  </main>
+</div>
+
+<!-- Копія mockup/tour.json. Не правити руками: node tools/tour-test.mjs --sync -->
+<script id="tour" type="application/json">
+[
+ {
+  "chain": "Початок роботи",
+  "title": "Зверху — нове завдання",
+  "file": "driver/index.html",
+  "hash": "#/home/new",
+  "device": "phone"
+ },
+ {
+  "chain": "Початок роботи",
+  "title": "Маршрут, вантаж, одометр — прийняти рейс",
+  "file": "driver/index.html",
+  "hash": "#/start/accept",
+  "device": "phone"
+ },
+ {
+  "chain": "Завантаження",
+  "title": "Документи етапу з часом, останній документ",
+  "file": "driver/index.html",
+  "hash": "#/trip/docs/next",
+  "device": "phone"
+ },
+ {
+  "chain": "Завантаження",
+  "title": "Надіслав пакет: СТОП, очікуй погодження",
+  "file": "driver/index.html",
+  "hash": "#/trip/stop/sent",
+  "device": "phone"
+ },
+ {
+  "chain": "Завантаження",
+  "title": "Логіст бачить пакет, одометр і час",
+  "file": "roles/logist-desk.html",
+  "hash": "#/work",
+  "device": "desk"
+ },
+ {
+  "chain": "Завантаження",
+  "title": "Позначає причину й пише водію",
+  "file": "roles/logist-desk.html",
+  "hash": "#/retake",
+  "device": "desk"
+ },
+ {
+  "chain": "Завантаження",
+  "title": "Водій бачить, що перезняти",
+  "file": "driver/index.html",
+  "hash": "#/trip/retake",
+  "device": "phone"
+ },
+ {
+  "chain": "Завантаження",
+  "title": "Перезнімає CMR, версія 2",
+  "file": "driver/index.html",
+  "hash": "#/tool/camera/retake",
+  "device": "phone"
+ },
+ {
+  "chain": "Завантаження",
+  "title": "Логіст бачить версію 2 і натискає «Згоден»",
+  "file": "roles/logist-desk.html",
+  "hash": "#/work/v2",
+  "device": "desk"
+ },
+ {
+  "chain": "Завантаження",
+  "title": "У водія «ВИЇЗД ДОЗВОЛЕНО»",
+  "file": "driver/index.html",
+  "hash": "#/trip/go",
+  "device": "phone"
+ },
+ {
+  "chain": "Керівник",
+  "title": "Після «Згоден»: рейс чекає водія",
+  "file": "roles/director.html",
+  "hash": "#/all/approved",
+  "device": "desk"
+ },
+ {
+  "chain": "Керівник",
+  "title": "Історія рейсу 2612-00041",
+  "file": "roles/director.html",
+  "hash": "#/history/00041",
+  "device": "desk"
+ },
+ {
+  "chain": "Технічні питання",
+  "title": "Водій повідомляє про шину причепа",
+  "file": "driver/index.html",
+  "hash": "#/tech",
+  "device": "phone"
+ },
+ {
+  "chain": "Технічні питання",
+  "title": "Фото є, водій коротко описує проблему",
+  "file": "driver/index.html",
+  "hash": "#/tech/describe",
+  "device": "phone"
+ },
+ {
+  "chain": "Технічні питання",
+  "title": "Фото, опис, одометр — надіслати механікові",
+  "file": "driver/index.html",
+  "hash": "#/tech/send",
+  "device": "phone"
+ },
+ {
+  "chain": "Технічні питання",
+  "title": "У механіка нове звернення в черзі",
+  "file": "roles/mechanic.html",
+  "hash": "#/queue/new",
+  "device": "phone"
+ },
+ {
+  "chain": "Технічні питання",
+  "title": "Механік пише, що робити",
+  "file": "roles/mechanic.html",
+  "hash": "#/tool/comment",
+  "device": "phone"
+ },
+ {
+  "chain": "Технічні питання",
+  "title": "Водій відповідає фото результату",
+  "file": "driver/index.html",
+  "hash": "#/tech/replied",
+  "device": "phone"
+ },
+ {
+  "chain": "Технічні питання",
+  "title": "Механік бачить фото й закриває звернення",
+  "file": "roles/mechanic.html",
+  "hash": "#/request",
+  "device": "phone"
+ },
+ {
+  "chain": "Технічні питання",
+  "title": "Водій бачить: «Закрито»",
+  "file": "driver/index.html",
+  "hash": "#/tech/closed",
+  "device": "phone"
+ },
+ {
+  "chain": "Кордон",
+  "title": "Водій тисне «Кордон пройдено»",
+  "file": "driver/index.html",
+  "hash": "#/trip/border",
+  "device": "phone"
+ },
+ {
+  "chain": "Кордон",
+  "title": "Логіст бачить етап і час",
+  "file": "roles/logist-desk.html",
+  "hash": "#/border",
+  "device": "desk"
+ },
+ {
+  "chain": "Витрати",
+  "title": "Чек, одометр, літри, сума",
+  "file": "driver/index.html",
+  "hash": "#/expense/fuel",
+  "device": "phone"
+ },
+ {
+  "chain": "Витрати",
+  "title": "Спершу погоджує логіст",
+  "file": "roles/logist-phone.html",
+  "hash": "#/expense",
+  "device": "phone"
+ },
+ {
+  "chain": "Витрати",
+  "title": "Бухгалтер питає водія",
+  "file": "roles/accountant.html",
+  "hash": "#/asked",
+  "device": "desk"
+ },
+ {
+  "chain": "Витрати",
+  "title": "Водій бачить питання бухгалтера",
+  "file": "driver/index.html",
+  "hash": "#/expense/status",
+  "device": "phone"
+ },
+ {
+  "chain": "Витрати",
+  "title": "Водій відповідає в тому самому записі",
+  "file": "driver/index.html",
+  "hash": "#/tool/reply/expense",
+  "device": "phone"
+ },
+ {
+  "chain": "Витрати",
+  "title": "Бухгалтер бачить відповідь і приймає",
+  "file": "roles/accountant.html",
+  "hash": "#/comment",
+  "device": "desk"
+ },
+ {
+  "chain": "Витрати",
+  "title": "У водія «Прийнято до обліку»",
+  "file": "driver/index.html",
+  "hash": "#/expense/replied",
+  "device": "phone"
+ },
+ {
+  "chain": "Вивантаження",
+  "title": "Прибув на склад одержувача",
+  "file": "driver/index.html",
+  "hash": "#/trip/unload",
+  "device": "phone"
+ },
+ {
+  "chain": "Вивантаження",
+  "title": "Фотографує вивантажений вантаж",
+  "file": "driver/index.html",
+  "hash": "#/trip/unload/cargo",
+  "device": "phone"
+ },
+ {
+  "chain": "Вивантаження",
+  "title": "Останній документ — CMR з печаткою одержувача",
+  "file": "driver/index.html",
+  "hash": "#/trip/unload/docs",
+  "device": "phone"
+ },
+ {
+  "chain": "Вивантаження",
+  "title": "СТОП: очікуй погодження",
+  "file": "driver/index.html",
+  "hash": "#/trip/unload/stop",
+  "device": "phone"
+ },
+ {
+  "chain": "Вивантаження",
+  "title": "Логіст на комп'ютері перевіряє пакет і натискає «Згоден»",
+  "file": "roles/logist-desk.html",
+  "hash": "#/unload",
+  "device": "desk"
+ },
+ {
+  "chain": "Вивантаження",
+  "title": "Виїзд дозволено",
+  "file": "driver/index.html",
+  "hash": "#/trip/unload/go",
+  "device": "phone"
+ },
+ {
+  "chain": "Вивантаження",
+  "title": "Кінцевий одометр",
+  "file": "driver/index.html",
+  "hash": "#/trip/finish",
+  "device": "phone"
+ },
+ {
+  "chain": "Вивантаження",
+  "title": "Рейс завершено, очікує закриття",
+  "file": "driver/index.html",
+  "hash": "#/trip/done",
+  "device": "phone"
+ },
+ {
+  "chain": "Заїзд на базу",
+  "title": "Фотографує одометр",
+  "file": "driver/index.html",
+  "hash": "#/base",
+  "device": "phone"
+ },
+ {
+  "chain": "Заїзд на базу",
+  "title": "Показує QR-код охоронцю",
+  "file": "driver/index.html",
+  "hash": "#/base/qr",
+  "device": "phone"
+ },
+ {
+  "chain": "Заїзд на базу",
+  "title": "Охоронець сканує: заїзд зафіксовано",
+  "file": "roles/guard.html",
+  "hash": "#/in",
+  "device": "phone"
+ },
+ {
+  "chain": "Виїзд з бази",
+  "title": "14.12: одометр перед виїздом",
+  "file": "driver/index.html",
+  "hash": "#/base/next/out",
+  "device": "phone"
+ },
+ {
+  "chain": "Виїзд з бази",
+  "title": "Просить виїзд і чекає механіка",
+  "file": "driver/index.html",
+  "hash": "#/base/next/wait",
+  "device": "phone"
+ },
+ {
+  "chain": "Виїзд з бази",
+  "title": "Механік дозволяє виїзд",
+  "file": "roles/mechanic.html",
+  "hash": "#/exit/next",
+  "device": "phone"
+ },
+ {
+  "chain": "Виїзд з бази",
+  "title": "У водія QR-код на виїзд",
+  "file": "driver/index.html",
+  "hash": "#/base/next/qr",
+  "device": "phone"
+ },
+ {
+  "chain": "Виїзд з бази",
+  "title": "Охоронець сканує: виїзд зафіксовано",
+  "file": "roles/guard.html",
+  "hash": "#/out/next",
+  "device": "phone"
+ },
+ {
+  "chain": "Інші екрани",
+  "title": "Водій додає CMR",
+  "file": "driver/index.html",
+  "hash": "#/trip/docs",
+  "device": "phone"
+ },
+ {
+  "chain": "Інші екрани",
+  "title": "Фотографує CMR",
+  "file": "driver/index.html",
+  "hash": "#/tool/camera",
+  "device": "phone"
+ },
+ {
+  "chain": "Інші екрани",
+  "title": "СТОП: чекає 36 хв",
+  "file": "driver/index.html",
+  "hash": "#/trip/stop",
+  "device": "phone"
+ },
+ {
+  "chain": "Інші екрани",
+  "title": "Логіст на телефоні: пакет у черзі",
+  "file": "roles/logist-phone.html",
+  "hash": "#/queue",
+  "device": "phone"
+ },
+ {
+  "chain": "Інші екрани",
+  "title": "Логіст на телефоні перевіряє і натискає «Згоден»",
+  "file": "roles/logist-phone.html",
+  "hash": "#/package",
+  "device": "phone"
+ },
+ {
+  "chain": "Інші екрани",
+  "title": "Логіст на телефоні: рішення йде водієві",
+  "file": "roles/logist-phone.html",
+  "hash": "#/approved",
+  "device": "phone"
+ },
+ {
+  "chain": "Інші екрани",
+  "title": "СТОП: чекає 27 хв",
+  "file": "driver/index.html",
+  "hash": "#/trip/stop/early",
+  "device": "phone"
+ },
+ {
+  "chain": "Інші екрани",
+  "title": "Водій відповідає логістові",
+  "file": "driver/index.html",
+  "hash": "#/tool/reply",
+  "device": "phone"
+ },
+ {
+  "chain": "Інші екрани",
+  "title": "CMR, версія 2 — знову на перевірці",
+  "file": "driver/index.html",
+  "hash": "#/trip/stop/v2",
+  "device": "phone"
+ },
+ {
+  "chain": "Інші екрани",
+  "title": "Логіст: виїзд дозволено",
+  "file": "roles/logist-desk.html",
+  "hash": "#/approved",
+  "device": "desk"
+ },
+ {
+  "chain": "Інші екрани",
+  "title": "Водій бачить коментар механіка",
+  "file": "driver/index.html",
+  "hash": "#/tech/open",
+  "device": "phone"
+ },
+ {
+  "chain": "Інші екрани",
+  "title": "Механік бачить відповідь",
+  "file": "roles/mechanic.html",
+  "hash": "#/queue/tire",
+  "device": "phone"
+ },
+ {
+  "chain": "Інші екрани",
+  "title": "Звернення закрито",
+  "file": "roles/mechanic.html",
+  "hash": "#/closed",
+  "device": "phone"
+ },
+ {
+  "chain": "Інші екрани",
+  "title": "Водій обирає «Заправка»",
+  "file": "driver/index.html",
+  "hash": "#/expense",
+  "device": "phone"
+ },
+ {
+  "chain": "Інші екрани",
+  "title": "Погоджено. Далі — бухгалтер",
+  "file": "roles/logist-phone.html",
+  "hash": "#/expense/done",
+  "device": "phone"
+ },
+ {
+  "chain": "Інші екрани",
+  "title": "Бухгалтер: прийнято до обліку",
+  "file": "roles/accountant.html",
+  "hash": "#/accounted",
+  "device": "desk"
+ },
+ {
+  "chain": "Інші екрани",
+  "title": "Охоронець сканує QR-код",
+  "file": "roles/guard.html",
+  "hash": "#/scan",
+  "device": "phone"
+ },
+ {
+  "chain": "Інші екрани",
+  "title": "Водій бачить: заїзд зафіксовано",
+  "file": "driver/index.html",
+  "hash": "#/base/in-done",
+  "device": "phone"
+ },
+ {
+  "chain": "Інші екрани",
+  "title": "Водій бачить завдання",
+  "file": "driver/index.html",
+  "hash": "#/start",
+  "device": "phone"
+ },
+ {
+  "chain": "Інші екрани",
+  "title": "07.12: виїзд з бази перед рейсом, одометр",
+  "file": "driver/index.html",
+  "hash": "#/base/out",
+  "device": "phone"
+ },
+ {
+  "chain": "Інші екрани",
+  "title": "07.12: просить виїзд і чекає механіка",
+  "file": "driver/index.html",
+  "hash": "#/base/out-wait",
+  "device": "phone"
+ },
+ {
+  "chain": "Інші екрани",
+  "title": "07.12: механік бачить запит на виїзд",
+  "file": "roles/mechanic.html",
+  "hash": "#/queue",
+  "device": "phone"
+ },
+ {
+  "chain": "Інші екрани",
+  "title": "07.12: механік дозволяє виїзд",
+  "file": "roles/mechanic.html",
+  "hash": "#/exit",
+  "device": "phone"
+ },
+ {
+  "chain": "Інші екрани",
+  "title": "07.12: виїзд з бази дозволено",
+  "file": "roles/mechanic.html",
+  "hash": "#/exit/allowed",
+  "device": "phone"
+ },
+ {
+  "chain": "Інші екрани",
+  "title": "07.12: у водія QR-код на виїзд",
+  "file": "driver/index.html",
+  "hash": "#/base/out-qr",
+  "device": "phone"
+ },
+ {
+  "chain": "Інші екрани",
+  "title": "07.12: виїзд зафіксовано",
+  "file": "roles/guard.html",
+  "hash": "#/out",
+  "device": "phone"
+ },
+ {
+  "chain": "Інші екрани",
+  "title": "Керівник: усі рейси о 14:30",
+  "file": "roles/director.html",
+  "hash": "#/all",
+  "device": "desk"
+ },
+ {
+  "chain": "Інші екрани",
+  "title": "Керівник: історія рейсу 2612-00033",
+  "file": "roles/director.html",
+  "hash": "#/history",
+  "device": "desk"
+ },
+ {
+  "chain": "Інші екрани",
+  "title": "Бухгалтер відкриває чек і пише водію",
+  "file": "roles/accountant.html",
+  "hash": "#/work",
+  "device": "desk"
+ },
+ {
+  "chain": "Інші екрани",
+  "title": "Водій відповів, чекає рішення бухгалтера",
+  "file": "driver/index.html",
+  "hash": "#/expense/answered",
+  "device": "phone"
+ },
+ {
+  "chain": "Інші екрани",
+  "title": "Логіст на телефоні: вивантаження погоджено",
+  "file": "roles/logist-phone.html",
+  "hash": "#/unload/approved",
+  "device": "phone"
+ },
+ {
+  "chain": "Інші екрани",
+  "title": "14.12: виїзд з бази дозволено",
+  "file": "roles/mechanic.html",
+  "hash": "#/exit/next/allowed",
+  "device": "phone"
+ },
+ {
+  "chain": "Інші екрани",
+  "title": "Шина: фото пошкодження зроблено, далі опис",
+  "file": "driver/index.html",
+  "hash": "#/tech/photo",
+  "device": "phone"
+ },
+ {
+  "chain": "Інші екрани",
+  "title": "Шина: одометр у зверненні",
+  "file": "driver/index.html",
+  "hash": "#/tool/odometer/tech",
+  "device": "phone"
+ },
+ {
+  "chain": "Інші екрани",
+  "title": "Шина: звернення відкрито, чекає механіка",
+  "file": "driver/index.html",
+  "hash": "#/tech/sent",
+  "device": "phone"
+ },
+ {
+  "chain": "Інші екрани",
+  "title": "Механік відкриває нове звернення",
+  "file": "roles/mechanic.html",
+  "hash": "#/request/new",
+  "device": "phone"
+ },
+ {
+  "chain": "Інші екрани",
+  "title": "Механік: коментар надіслано, чекає водія",
+  "file": "roles/mechanic.html",
+  "hash": "#/request/sent",
+  "device": "phone"
+ },
+ {
+  "chain": "Інші екрани",
+  "title": "Логіст на телефоні: пакет вивантаження, «Згоден»",
+  "file": "roles/logist-phone.html",
+  "hash": "#/unload",
+  "device": "phone"
+ },
+ {
+  "chain": "Інші екрани",
+  "title": "Логіст на комп'ютері: вивантаження погоджено",
+  "file": "roles/logist-desk.html",
+  "hash": "#/unload/approved",
+  "device": "desk"
+ },
+ {
+  "chain": "Інші екрани",
+  "title": "Механік пише водію ще раз із запису",
+  "file": "roles/mechanic.html",
+  "hash": "#/tool/comment/more",
+  "device": "phone"
+ }
+]
+</script>
+<script>
+(function () {
+  'use strict';
+  var TOUR = JSON.parse(document.getElementById('tour').textContent);
+  // Хто на екрані: роль, пристрій, піктограма. Порядок — як на обкладинці.
+  var FILES = {
+    'driver/index.html':        { key: 'driver',       who: 'Водій',         icon: 'l:truck' },
+    'roles/logist-phone.html':  { key: 'logist-phone', who: 'Логіст',        icon: 'l:stamp' },
+    'roles/logist-desk.html':   { key: 'logist-desk',  who: 'Логіст',        icon: 'l:stamp' },
+    'roles/mechanic.html':      { key: 'mechanic',     who: 'Механік',       icon: 'l:wrench' },
+    'roles/guard.html':         { key: 'guard',        who: 'Охоронець КТП', icon: 'l:qr-code' },
+    'roles/accountant.html':    { key: 'accountant',   who: 'Бухгалтер',     icon: 'l:file-text' },
+    'roles/director.html':      { key: 'director',     who: 'Керівник',      icon: 'l:route' }
+  };
+  var DEVICE = {};  // файл → phone | desk (з tour.json)
+  TOUR.forEach(function (s) { DEVICE[s.file] = s.device; });
+  var DEV_WORD = { phone: 'телефон', desk: "комп'ютер" };
+  var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var label = function (file) { return FILES[file].who + ' · ' + DEV_WORD[DEVICE[file]]; };
+
+  // Ланцюжки: [{ name, from, to }] (індекси кроків від 0)
+  var chains = [];
+  TOUR.forEach(function (s, i) {
+    var c = chains[chains.length - 1];
+    if (!c || c.name !== s.chain) chains.push({ name: s.chain, from: i, to: i });
+    else c.to = i;
+  });
+
+  // ---------- Розмітка (до icons.js, щоб піктограми намалювались) ----------
+  var html = '';
+  chains.forEach(function (c, ci) {
+    html += '<li class="chain" data-chain="' + ci + '"><a class="chain__head" href="#' + (c.from + 1) + '" data-go="#' + (c.from + 1) + '">' +
+      '<span class="chain__n">' + (ci + 1) + '</span><span>' + esc(c.name) + '</span></a><ol class="steps">';
+    for (var i = c.from; i <= c.to; i++) {
+      html += '<li><a class="step" href="#' + (i + 1) + '" data-go="#' + (i + 1) + '" data-step="' + i + '"><span class="step__n">' + (i - c.from + 1) + '</span>' +
+        '<span>' + esc(TOUR[i].title) + '</span><span class="step__who" data-icon="' + FILES[TOUR[i].file].icon + '"></span></a></li>';
+    }
+    html += '</ol></li>';
+  });
+  document.getElementById('chains').innerHTML = html;
+
+  var who = document.getElementById('who');
+  who.innerHTML = Object.keys(FILES).filter(function (f) { return DEVICE[f]; }).map(function (f) {
+    return '<span data-who="' + f + '" hidden><span data-icon="' + FILES[f].icon + '"></span>' + esc(label(f)) + '</span>';
+  }).join('');
+
+  // Рамки: по одному iframe на файл, усі завантажуються одразу — перемикання миттєве.
+  var frames = {};
+  Object.keys(DEVICE).forEach(function (f) {
+    var first = TOUR.filter(function (s) { return s.file === f; })[0];
+    var el = document.createElement('iframe');
+    el.setAttribute('data-src', f);
+    el.title = label(f);
+    el.src = f + first.hash;
+    document.querySelector('#dev-' + DEVICE[f] + ' .device__glass').appendChild(el);
+    frames[f] = el;
+  });
+
+  // Адреси для знімків (tools/shoot.mjs): кроки #1…#N і вільний перегляд файлів.
+  var free = {};
+  Object.keys(FILES).forEach(function (f) { if (DEVICE[f]) free['#' + FILES[f].key] = f; });
+  window.__ROUTES__ = TOUR.map(function (s, i) {
+    return { hash: '#' + (i + 1), title: 'Крок ' + (i + 1) + ' · ' + label(s.file), level: 2, waiting: false };
+  }).concat(Object.keys(free).map(function (h) {
+    return { hash: h, title: 'Вільний перегляд · ' + label(free[h]), level: 2, waiting: false };
+  }));
+  window.__TOUR__ = TOUR;
+
+  var view = document.querySelector('.view');
+  var bar = document.getElementById('bar'), barRow = document.getElementById('bar-row'), count = document.getElementById('count');
+  var title = document.querySelector('[data-step-title]');
+  var prev = document.getElementById('prev'), next = document.getElementById('next'), nextLabel = document.getElementById('next-label');
+  var rail = document.getElementById('rail');
+  var current = { file: null };
+
+  function show(file, hash) {
+    var dev = DEVICE[file];
+    ['phone', 'desk'].forEach(function (d) { document.getElementById('dev-' + d).classList.toggle('is-on', d === dev); });
+    Object.keys(frames).forEach(function (f) { frames[f].classList.toggle('is-on', f === file); });
+    Array.prototype.forEach.call(who.children, function (el) { el.hidden = el.getAttribute('data-who') !== file; });
+    // Перехід лише за адресою після #: сторінка не перезавантажується.
+    var url = new URL(file + (hash || ''), location.href).href;
+    try { frames[file].contentWindow.location.replace(url); } catch (e) { frames[file].src = file + (hash || ''); }
+    current.file = file;
+    fit();
+  }
+  function link(a, n, text) {
+    var h = '#' + n; a.href = h; a.setAttribute('data-go', h);
+    if (text != null) nextLabel.textContent = text;
+  }
+
+  function render() {
+    var h = location.hash || '#1';
+    var n = /^#\d+$/.test(h) ? Number(h.slice(1)) : NaN;
+    var steps = rail.querySelectorAll('.step'), chainEls = rail.querySelectorAll('.chain');
+    if (free[h]) {
+      var f = free[h];
+      view.setAttribute('data-route', h);
+      view.setAttribute('data-title', 'Вільний перегляд · ' + label(f));
+      title.textContent = 'Натискай кнопки на екрані';
+      barRow.hidden = true;
+      prev.hidden = true;
+      var firstStep = TOUR.findIndex(function (s) { return s.file === f; }) + 1;
+      next.hidden = false; link(next, firstStep, 'Дивитися за сценарієм');
+      Array.prototype.forEach.call(chainEls, function (el) { el.classList.remove('is-on'); });
+      Array.prototype.forEach.call(steps, function (el) { el.classList.remove('is-on', 'is-done'); });
+      show(f, f === 'driver/index.html' ? '#/home' : '');
+      return;
+    }
+    if (!(n >= 1 && n <= TOUR.length)) { location.replace('#1'); return; }
+    var i = n - 1, s = TOUR[i];
+    var ci = chains.findIndex(function (c) { return i >= c.from && i <= c.to; }), c = chains[ci];
+    view.setAttribute('data-route', '#' + n);
+    view.setAttribute('data-title', 'Крок ' + n + ' · ' + label(s.file));
+    title.textContent = s.title;
+    barRow.hidden = false;
+    var len = c.to - c.from + 1, k = i - c.from;
+    bar.innerHTML = Array.apply(null, Array(len)).map(function (_, j) { return '<i class="' + (j < k ? 'done' : j === k ? 'now' : '') + '"></i>'; }).join('');
+    count.textContent = 'Крок ' + (k + 1) + ' з ' + len;
+    prev.hidden = false;
+    if (n > 1) { prev.removeAttribute('aria-disabled'); link(prev, n - 1); } else prev.setAttribute('aria-disabled', 'true');
+    next.hidden = false;
+    if (n < TOUR.length) link(next, n + 1, 'Далі за сценарієм');
+    else { next.href = 'index.html'; next.setAttribute('data-go', 'index.html'); nextLabel.textContent = 'На обкладинку'; }
+    Array.prototype.forEach.call(chainEls, function (el, j) { el.classList.toggle('is-on', j === ci); });
+    Array.prototype.forEach.call(steps, function (el) {
+      var j = Number(el.getAttribute('data-step'));
+      el.classList.toggle('is-on', j === i); el.classList.toggle('is-done', j < i && j >= c.from);
+      if (j === i) el.setAttribute('aria-current', 'step'); else el.removeAttribute('aria-current');
+    });
+    show(s.file, s.hash);
+    // Поточний крок — у полі зору лівої колонки (без прокручування всієї сторінки).
+    var on = rail.querySelector('.step.is-on');
+    if (on && rail.scrollHeight > rail.clientHeight) {
+      var r = on.getBoundingClientRect(), rr = rail.getBoundingClientRect();
+      if (r.top < rr.top + 8 || r.bottom > rr.bottom - 8) rail.scrollTop += r.top - rr.top - rail.clientHeight / 3;
+    }
+  }
+
+  // Масштаб рамки: уся рамка в доступному полі, не більше 1:1.
+  var narrow = matchMedia('(max-width: 900px)');
+  function fit() {
+    var box = document.getElementById('frames');
+    var dev = document.querySelector('.device.is-on'); if (!dev) return;
+    var inner = dev.querySelector('.device__inner');
+    var w = inner.offsetWidth, h = inner.offsetHeight;
+    // На вузькому екрані поле росте за рамкою: телефон — до 2/3 висоти вікна, монітор — на всю ширину.
+    var availH = narrow.matches ? innerHeight * 0.66 : box.clientHeight;
+    var cs = getComputedStyle(box);
+    var bw = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    var bh = narrow.matches ? availH : availH - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    var s = Math.min(bw / w, bh / h, 1);
+    // Крок масштабу — ціла кількість пікселів на ширину екрана (360 або 1440): край рамки без «сходинок».
+    var base = dev.classList.contains('device--phone') ? 360 : 1440;
+    s = Math.floor(s * base) / base;
+    inner.style.transform = 'scale(' + s + ')';
+    dev.style.width = Math.round(w * s) + 'px';
+    dev.style.height = Math.round(h * s) + 'px';
+    more();
+  }
+
+  function more() { rail.classList.toggle('has-more', rail.scrollTop + rail.clientHeight < rail.scrollHeight - 4); }
+  rail.addEventListener('scroll', more);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    var go = (e.key === 'ArrowRight' || e.key === 'PageDown') ? next : (e.key === 'ArrowLeft' || e.key === 'PageUp') ? prev : null;
+    if (!go || go.hidden || go.getAttribute('aria-disabled') === 'true') return;
+    e.preventDefault(); go.click();
+  });
+  window.addEventListener('hashchange', render);
+  window.addEventListener('resize', fit);
+  render();
+})();
+</script>
+<script src="_shared/icons.js"></script>
+</body>
+</html>
